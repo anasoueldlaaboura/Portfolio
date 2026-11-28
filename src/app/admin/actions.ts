@@ -93,3 +93,29 @@ export async function signOut() {
   await supabase.auth.signOut();
   redirect("/admin/login");
 }
+
+/** Enregistre les textes d'interface. Un texte vide = retour à la valeur par défaut. */
+export async function saveUiTexts(entries: Record<string, { fr?: string; en?: string }>): Promise<Result> {
+  let db;
+  try { db = await requireAdmin(); } catch { return { ok: false, error: "Session expirée ou accès refusé." }; }
+  const { baseDictionaries, flattenDict } = await import("@/i18n/dictionaries");
+  const allowed = new Set(Object.keys(flattenDict(baseDictionaries.en)));
+  const upserts: { key: string; value: { fr: string; en: string } }[] = [];
+  const resets: string[] = [];
+  for (const [key, v] of Object.entries(entries ?? {})) {
+    if (!allowed.has(key)) continue;
+    const fr = String(v?.fr ?? "").slice(0, 500).trim();
+    const en = String(v?.en ?? "").slice(0, 500).trim();
+    if (fr || en) upserts.push({ key, value: { fr, en } }); else resets.push(key);
+  }
+  if (upserts.length) {
+    const { error } = await db.from("ui_texts").upsert(upserts);
+    if (error) return { ok: false, error: error.message };
+  }
+  if (resets.length) {
+    const { error } = await db.from("ui_texts").delete().in("key", resets);
+    if (error) return { ok: false, error: error.message };
+  }
+  refresh();
+  return { ok: true };
+}

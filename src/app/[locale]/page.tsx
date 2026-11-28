@@ -16,14 +16,13 @@ import Tools from "@/components/sections/Tools";
 import WhatIDo from "@/components/sections/WhatIDo";
 import Ticker from "@/components/site/Ticker";
 import { isLocale } from "@/i18n/config";
-import { getDictionary } from "@/i18n/dictionaries";
-import { getSiteData } from "@/lib/data";
+import { getDict, getSiteData } from "@/lib/data";
 import { tr } from "@/lib/l10n";
 
 export default async function Home({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
-  const dict = getDictionary(locale);
+  const dict = await getDict(locale);
   const d = await getSiteData();
   const { profile, settings } = d;
 

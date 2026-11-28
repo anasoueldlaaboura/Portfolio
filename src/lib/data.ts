@@ -1,5 +1,7 @@
 import { cache } from "react";
 import seed from "@/content/seed.json";
+import type { Locale } from "@/i18n/config";
+import { getDictionary, type UiOverrides } from "@/i18n/dictionaries";
 import { hasSupabase } from "./supabase/env";
 import { publicClient } from "./supabase/public";
 import type { SiteData } from "./types";
@@ -43,4 +45,16 @@ export async function getProject(slug: string) {
   const i = data.projects.findIndex((p) => p.slug === slug);
   if (i === -1) return null;
   return { project: data.projects[i], next: data.projects[(i + 1) % data.projects.length], index: i, data };
+}
+
+/** Textes d'interface modifiés depuis l'admin. */
+export const getUiOverrides = cache(async (): Promise<UiOverrides> => {
+  if (!hasSupabase) return {};
+  const { data, error } = await publicClient().from("ui_texts").select("key, value");
+  if (error || !data) return {};
+  return Object.fromEntries(data.map((r) => [r.key as string, r.value as { fr?: string; en?: string }]));
+});
+
+export async function getDict(locale: Locale) {
+  return getDictionary(locale, await getUiOverrides());
 }

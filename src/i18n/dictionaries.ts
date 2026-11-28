@@ -1,6 +1,7 @@
 import type { Locale } from "./config";
 
-// Textes d'interface (non administrables). Le contenu éditorial vit en base.
+// Textes d'interface : valeurs par défaut. Chaque texte peut être remplacé depuis l'admin (/admin/texts),
+// les remplacements sont stockés dans la table ui_texts et fusionnés ici.
 const en = {
   nav: { home: "Home", about: "About", work: "Work", life: "Life", now: "Now", connect: "LinkedIn", menu: "Menu", close: "Close" },
   hero: { scroll: "Scroll", basedIn: "Based in", available: "Open to international opportunities" },
@@ -40,5 +41,44 @@ const fr: typeof en = {
 };
 
 export type Dictionary = typeof en;
-const dictionaries: Record<Locale, Dictionary> = { en, fr };
-export const getDictionary = (locale: Locale) => dictionaries[locale];
+export const baseDictionaries: Record<Locale, Dictionary> = { en, fr };
+
+/** Liste à plat : "books.title" → valeur. Les listes (ex. human.reveal) sont jointes par " / ". */
+export function flattenDict(d: unknown, prefix = ""): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const [k, v] of Object.entries(d as Record<string, unknown>)) {
+    const key = prefix ? `${prefix}.${k}` : k;
+    if (Array.isArray(v)) out[key] = v.join(" / ");
+    else if (v && typeof v === "object") Object.assign(out, flattenDict(v, key));
+    else out[key] = String(v);
+  }
+  return out;
+}
+
+export type UiOverrides = Record<string, { fr?: string; en?: string }>;
+
+/** Applique les textes modifiés dans l'admin par-dessus les valeurs par défaut. */
+export function getDictionary(locale: Locale, overrides: UiOverrides = {}): Dictionary {
+  const dict = structuredClone(baseDictionaries[locale]) as unknown as Record<string, unknown>;
+  for (const [path, value] of Object.entries(overrides)) {
+    const text = value?.[locale]?.trim();
+    if (!text) continue;
+    const keys = path.split(".");
+    let node = dict as Record<string, unknown>;
+    for (const k of keys.slice(0, -1)) {
+      if (!node[k] || typeof node[k] !== "object") { node = {}; break; }
+      node = node[k] as Record<string, unknown>;
+    }
+    const last = keys[keys.length - 1];
+    if (!(last in node)) continue; // clé inconnue : ignorée
+    node[last] = Array.isArray(node[last]) ? text.split("/").map((t) => t.trim()).filter(Boolean) : text;
+  }
+  return dict as unknown as Dictionary;
+}
+
+/** Libellés lisibles des groupes pour l'admin. */
+export const DICT_GROUPS: Record<string, string> = {
+  nav: "Navigation", hero: "Hero (haut de page)", about: "À propos", work: "Ce que je fais / Travaux", caseStudy: "Page projet",
+  human: "Transition Data → Life", books: "Bibliothèque", travel: "Voyages", tools: "Outils", now: "Now", music: "Musique",
+  gallery: "Galerie", connect: "Contact LinkedIn", footer: "Footer", cursor: "Curseur", a11y: "Accessibilité",
+};

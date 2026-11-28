@@ -10,8 +10,7 @@ import Cursor from "@/components/motion/Cursor";
 import SmoothScroll from "@/components/motion/SmoothScroll";
 import Nav from "@/components/site/Nav";
 import { isLocale, locales } from "@/i18n/config";
-import { getDictionary } from "@/i18n/dictionaries";
-import { getSiteData } from "@/lib/data";
+import { getDict, getSiteData } from "@/lib/data";
 import { tr } from "@/lib/l10n";
 import { SITE_URL } from "@/lib/supabase/env";
 
@@ -43,7 +42,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 export default async function LocaleLayout({ children, params }: { children: React.ReactNode; params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
-  const dict = getDictionary(locale);
+  const dict = await getDict(locale);
   const { profile, settings } = await getSiteData();
 
   const jsonLd = {

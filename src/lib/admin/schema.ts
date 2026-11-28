@@ -9,8 +9,11 @@ export type FieldType =
   | "text" | "textarea" | "l10n" | "l10n_long" | "image" | "images" | "links" | "tags"
   | "number" | "select" | "boolean" | "date" | "languages" | "slug" | "url";
 
+/** Style de l'aperçu en direct (reprend la typographie du site). */
+export type PreviewStyle = "display" | "title" | "lede" | "kicker" | "body" | "quote" | "none";
+
 export type Field = {
-  name: string; label: string; type: FieldType; required?: boolean; help?: string;
+  name: string; label: string; type: FieldType; required?: boolean; help?: string; preview?: PreviewStyle;
   options?: { value: string; label: string }[]; min?: number; max?: number;
 };
 
@@ -29,17 +32,17 @@ export const ENTITIES: Entity[] = [
     key: "profile", table: "profile", label: "Profil", singular: "Profil", singleton: true,
     listTitle: (r) => String(r.name),
     fields: [
-      { name: "name", label: "Nom affiché (hero)", type: "text", required: true },
+      { name: "name", label: "Nom affiché (hero)", type: "text", required: true, preview: "display" },
       { name: "full_name", label: "Nom complet (SEO)", type: "text" },
-      { name: "tagline", label: "Tagline", type: "l10n", help: "Séparer les mots par × — ex. DATA × BUSINESS × LIFE" },
-      { name: "headline", label: "Phrase d'accroche", type: "l10n" },
-      { name: "domain", label: "Domaine", type: "l10n" },
-      { name: "intro", label: "Introduction (Home)", type: "l10n_long" },
+      { name: "tagline", label: "Tagline", type: "l10n", preview: "kicker", help: "Séparer les mots par × — ex. DATA × BUSINESS × LIFE" },
+      { name: "headline", label: "Phrase d'accroche", type: "l10n", preview: "lede" },
+      { name: "domain", label: "Domaine", type: "l10n", preview: "kicker" },
+      { name: "intro", label: "Introduction (Home)", type: "l10n_long", preview: "display" },
       { name: "about", label: "À propos — texte long", type: "l10n_long", help: "Une ligne vide = nouveau paragraphe. Le 1er paragraphe est mis en avant." },
-      { name: "looking_for", label: "Ce que je cherche", type: "l10n_long" },
+      { name: "looking_for", label: "Ce que je cherche", type: "l10n_long", preview: "quote" },
       { name: "location", label: "Localisation", type: "text" },
       { name: "portrait_url", label: "Portrait (hero)", type: "image" },
-      { name: "portrait_alt", label: "Texte alternatif du portrait", type: "l10n" },
+      { name: "portrait_alt", label: "Texte alternatif du portrait", type: "l10n", preview: "none" },
       { name: "languages", label: "Langues parlées", type: "languages" },
     ],
   },
@@ -47,10 +50,10 @@ export const ENTITIES: Entity[] = [
     key: "projects", table: "projects", label: "Projets", singular: "Projet",
     listTitle: (r) => fr(r.title), listSub: (r) => fr(r.category),
     fields: [
-      { name: "slug", label: "Slug (URL)", type: "slug", required: true, help: "ex. dashboard-portefeuille → /en/work/dashboard-portefeuille" },
-      { name: "title", label: "Titre", type: "l10n", required: true },
-      { name: "category", label: "Catégorie", type: "l10n" },
-      { name: "summary", label: "Résumé", type: "l10n_long" },
+      { name: "slug", label: "Slug (URL)", type: "slug", required: true, preview: "none", help: "ex. dashboard-portefeuille → /en/work/dashboard-portefeuille" },
+      { name: "title", label: "Titre", type: "l10n", required: true, preview: "display" },
+      { name: "category", label: "Catégorie", type: "l10n", preview: "kicker" },
+      { name: "summary", label: "Résumé", type: "l10n_long", preview: "lede" },
       { name: "cover_url", label: "Image de couverture", type: "image" },
       { name: "project_date", label: "Date", type: "date" },
       { name: "context", label: "Contexte", type: "l10n_long" },
@@ -58,7 +61,7 @@ export const ENTITIES: Entity[] = [
       { name: "approach", label: "The Approach", type: "l10n_long" },
       { name: "data", label: "The Data", type: "l10n_long" },
       { name: "solution", label: "The Solution", type: "l10n_long" },
-      { name: "insight", label: "The Insight", type: "l10n_long" },
+      { name: "insight", label: "The Insight", type: "l10n_long", preview: "quote" },
       { name: "impact", label: "The Impact", type: "l10n_long" },
       { name: "technologies", label: "Technologies", type: "tags" },
       { name: "skills", label: "Compétences", type: "tags" },
@@ -71,7 +74,7 @@ export const ENTITIES: Entity[] = [
     key: "expertise", table: "expertise", label: "Expertise", singular: "Domaine",
     listTitle: (r) => fr(r.title),
     fields: [
-      { name: "title", label: "Domaine", type: "l10n", required: true },
+      { name: "title", label: "Domaine", type: "l10n", required: true, preview: "display" },
       { name: "description", label: "Description", type: "l10n_long" },
       { name: "skills", label: "Compétences", type: "tags" },
       { name: "published", label: "Publié", type: "boolean" },
@@ -85,7 +88,7 @@ export const ENTITIES: Entity[] = [
       { name: "title", label: "Rôle / diplôme", type: "l10n", required: true },
       { name: "organization", label: "Organisation", type: "text", required: true },
       { name: "team", label: "Équipe / lieu", type: "l10n" },
-      { name: "period", label: "Période", type: "text", help: "ex. 2025 — 2026" },
+      { name: "period", label: "Période", type: "text", help: "ex. 2025 — 2026", preview: "kicker" },
       { name: "description", label: "Description", type: "l10n_long" },
       { name: "skills", label: "Compétences", type: "tags" },
       { name: "published", label: "Publié", type: "boolean" },
@@ -114,7 +117,7 @@ export const ENTITIES: Entity[] = [
       { name: "category", label: "Catégorie", type: "l10n" },
       { name: "status", label: "Statut", type: "select", options: [{ value: "reading", label: "En cours" }, { value: "read", label: "Lu" }, { value: "to_read", label: "À lire" }] },
       { name: "rating", label: "Note (0–5)", type: "number", min: 0, max: 5 },
-      { name: "note", label: "Note personnelle (courte)", type: "l10n" },
+      { name: "note", label: "Note personnelle (courte)", type: "l10n", preview: "quote" },
       { name: "comment", label: "Commentaire", type: "l10n_long" },
       { name: "read_date", label: "Date de lecture", type: "date" },
       { name: "published", label: "Publié", type: "boolean" },
@@ -131,7 +134,7 @@ export const ENTITIES: Entity[] = [
       { name: "visited", label: "Quand", type: "text", help: "ex. Été 2024" },
       { name: "cover_url", label: "Photo principale", type: "image" },
       { name: "description", label: "Description", type: "l10n_long" },
-      { name: "anecdote", label: "Anecdote / souvenir", type: "l10n_long" },
+      { name: "anecdote", label: "Anecdote / souvenir", type: "l10n_long", preview: "quote" },
       { name: "photos", label: "Autres photos", type: "images" },
       { name: "published", label: "Publié", type: "boolean" },
     ],
@@ -153,7 +156,7 @@ export const ENTITIES: Entity[] = [
     key: "now", table: "now_items", label: "Now", singular: "Élément Now",
     listTitle: (r) => `${fr(r.label)} — ${fr(r.value)}`,
     fields: [
-      { name: "label", label: "Libellé", type: "l10n", required: true, help: "ex. Currently reading / Je lis" },
+      { name: "label", label: "Libellé", type: "l10n", required: true, preview: "kicker", help: "ex. Currently reading / Je lis" },
       { name: "value", label: "Valeur", type: "l10n", required: true },
       { name: "in_ticker", label: "Afficher dans le ticker", type: "boolean" },
       { name: "published", label: "Publié", type: "boolean" },
@@ -174,8 +177,8 @@ export const ENTITIES: Entity[] = [
     listTitle: (r) => fr(r.caption) || fr(r.alt) || "Photo", listSub: (r) => String(r.format),
     fields: [
       { name: "image_url", label: "Photo", type: "image", required: true },
-      { name: "alt", label: "Texte alternatif (accessibilité)", type: "l10n", required: true },
-      { name: "caption", label: "Légende", type: "l10n" },
+      { name: "alt", label: "Texte alternatif (accessibilité)", type: "l10n", required: true, preview: "none" },
+      { name: "caption", label: "Légende", type: "l10n", preview: "kicker" },
       { name: "format", label: "Format", type: "select", options: ["portrait", "landscape", "wide", "square"].map((v) => ({ value: v, label: v })) },
       { name: "published", label: "Publié", type: "boolean" },
     ],
@@ -186,11 +189,11 @@ export const ENTITIES: Entity[] = [
     fields: [
       { name: "linkedin_url", label: "URL LinkedIn", type: "url" },
       { name: "default_locale", label: "Langue par défaut", type: "select", options: [{ value: "en", label: "English" }, { value: "fr", label: "Français" }] },
-      { name: "seo_title", label: "Titre SEO", type: "l10n" },
+      { name: "seo_title", label: "Titre SEO", type: "l10n", preview: "title" },
       { name: "seo_description", label: "Description SEO", type: "l10n_long" },
       { name: "og_image_url", label: "Image de partage (Open Graph, 1200×630)", type: "image" },
-      { name: "quote", label: "Grande citation (transition Data → Life)", type: "l10n" },
-      { name: "footer_note", label: "Petite phrase du footer", type: "l10n" },
+      { name: "quote", label: "Grande citation (transition Data → Life)", type: "l10n", preview: "display" },
+      { name: "footer_note", label: "Petite phrase du footer", type: "l10n", preview: "quote" },
     ],
   },
 ];

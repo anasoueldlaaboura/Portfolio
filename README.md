@@ -35,6 +35,16 @@ Portfolio bilingue FR/EN avec administration privée. 100 % gratuit : Next.js (V
 
 Sans `.env.local`, le site tourne en mode démo avec le contenu de `src/content/seed.json`.
 
+## Utiliser l'admin (sans toucher au code)
+
+Va sur `/admin`, connecte-toi avec ton email et ton mot de passe.
+
+- **Profil, Réglages** : textes principaux, portrait, LinkedIn, SEO, citation.
+- **Projets, Parcours, Expertise, Outils, Livres, Voyages, Musique, Now, Centres d'intérêt, Galerie** : ajouter, modifier, supprimer, publier/masquer, réordonner (▲▼).
+- **Textes du site** : tous les titres de sections, boutons et petites phrases, en FR et EN. Champ vide = texte par défaut.
+- Chaque formulaire a un **aperçu en direct** (FR/EN) avec la typographie du site.
+- Les modifications apparaissent sur le site public en moins d'une minute.
+
 ## Sécurité
 
 - Lecture publique uniquement du contenu `published = true` (RLS Postgres).

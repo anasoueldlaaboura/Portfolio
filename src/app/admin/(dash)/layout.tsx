@@ -32,6 +32,7 @@ export default async function DashLayout({ children }: { children: React.ReactNo
           {ENTITIES.map((e) => (
             <Link key={e.key} href={`/admin/${e.key}`} className="block rounded-md px-3 py-2 hover:bg-[#f1ede6]">{e.label}</Link>
           ))}
+          <Link href="/admin/texts" className="block rounded-md px-3 py-2 hover:bg-[#f1ede6]">Textes du site</Link>
         </nav>
         <div className="space-y-2 border-t border-[#e3ddd3] pt-4 text-sm">
           <a href="/" target="_blank" className="block px-3 py-1 hover:underline">Voir le site ↗</a>
@@ -43,8 +44,9 @@ export default async function DashLayout({ children }: { children: React.ReactNo
         <nav className="flex gap-3 overflow-x-auto border-b border-[#e3ddd3] bg-white p-3 text-sm md:hidden" aria-label="Admin">
           <Link href="/admin" className="font-semibold">Accueil</Link>
           {ENTITIES.map((e) => <Link key={e.key} href={`/admin/${e.key}`} className="whitespace-nowrap">{e.label}</Link>)}
+          <Link href="/admin/texts" className="whitespace-nowrap">Textes du site</Link>
         </nav>
-        <main className="mx-auto max-w-5xl p-6 md:p-10">{children}</main>
+        <main className="mx-auto max-w-7xl p-6 md:p-10">{children}</main>
       </div>
     </div>
   );

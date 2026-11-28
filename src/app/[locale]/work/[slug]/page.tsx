@@ -5,8 +5,7 @@ import { Parallax, Reveal, RevealWords } from "@/components/motion/Reveal";
 import Footer from "@/components/sections/Footer";
 import Media from "@/components/site/Media";
 import { isLocale, locales } from "@/i18n/config";
-import { getDictionary } from "@/i18n/dictionaries";
-import { getProject, getSiteData } from "@/lib/data";
+import { getDict, getProject, getSiteData } from "@/lib/data";
 import { tr } from "@/lib/l10n";
 
 export const revalidate = 60;
@@ -36,7 +35,7 @@ export default async function CaseStudy({ params }: { params: Promise<{ locale: 
   const r = await getProject(slug);
   if (!r) notFound();
   const { project: p, next, index, data } = r;
-  const dict = getDictionary(locale);
+  const dict = await getDict(locale);
   const cs = dict.caseStudy;
 
   const chapters = (["context", "problem", "approach", "data", "solution", "insight", "impact"] as const)

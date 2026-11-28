@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { saveEntity } from "@/app/admin/actions";
 import { getEntity, type Field } from "@/lib/admin/schema";
 import ImageField, { uploadImage } from "./ImageField";
+import LivePreview from "./LivePreview";
 
 type L = { fr?: string; en?: string };
 type V = Record<string, unknown>;
@@ -35,7 +36,8 @@ export default function EntityForm({ entityKey, id, initial }: { entityKey: stri
   }
 
   return (
-    <form onSubmit={submit} className="mt-8 space-y-7">
+    <form onSubmit={submit} className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_400px]">
+      <div className="space-y-7">
       {entity.fields.map((f) => (
         <div key={f.name} className="rounded-lg border border-[#e3ddd3] bg-white p-5">
           <FieldInput field={f} value={values[f.name]} onChange={(v) => set(f.name, v)} folder={entityKey} />
@@ -46,6 +48,10 @@ export default function EntityForm({ entityKey, id, initial }: { entityKey: stri
         <button type="submit" disabled={pending} className="admin-btn">{pending ? "Enregistrement…" : "Enregistrer"}</button>
         {msg && <p role="status" className={`text-sm ${msg.ok ? "text-olive" : "text-[#a3241f]"}`}>{msg.text}</p>}
       </div>
+      </div>
+      <aside className="lg:sticky lg:top-6 lg:self-start">
+        <LivePreview entity={entity} values={values} />
+      </aside>
     </form>
   );
 }

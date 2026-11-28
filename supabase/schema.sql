@@ -249,6 +249,21 @@ alter table public.admins enable row level security;
 drop policy if exists "self read" on public.admins;
 create policy "self read" on public.admins for select to authenticated using (user_id = auth.uid());
 
+-- ---------------------------------------------------------------------
+-- Textes d'interface (titres de sections, boutons…) modifiables dans l'admin.
+-- key = chemin dans le dictionnaire, ex. "books.title"
+-- ---------------------------------------------------------------------
+create table if not exists public.ui_texts (
+  key text primary key,
+  value jsonb not null default '{}',
+  updated_at timestamptz not null default now()
+);
+alter table public.ui_texts enable row level security;
+drop policy if exists "public read" on public.ui_texts;
+drop policy if exists "admin write" on public.ui_texts;
+create policy "public read" on public.ui_texts for select using (true);
+create policy "admin write" on public.ui_texts for all to authenticated using (public.is_admin()) with check (public.is_admin());
+
 insert into public.profile (id) values (1) on conflict do nothing;
 insert into public.settings (id) values (1) on conflict do nothing;
 

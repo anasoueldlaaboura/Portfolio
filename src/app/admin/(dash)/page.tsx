@@ -24,6 +24,12 @@ export default async function Dashboard() {
             </Link>
           </li>
         ))}
+        <li>
+          <Link href="/admin/texts" className="flex items-baseline justify-between rounded-lg border border-[#e3ddd3] bg-white p-5 transition hover:border-bordeaux">
+            <span className="font-semibold">Textes du site</span>
+            <span className="text-sm text-muted">Titres, boutons</span>
+          </Link>
+        </li>
       </ul>
     </div>
   );
