@@ -63,6 +63,7 @@ create table if not exists public.settings (
   og_image_url text,
   footer_note jsonb not null default '{}',
   quote jsonb not null default '{}',        -- grande citation qui traverse l'écran
+  sections jsonb not null default '{}',     -- sections activées/désactivées depuis l'admin
   updated_at timestamptz not null default now()
 );
 
@@ -78,6 +79,7 @@ create table if not exists public.timeline (
   period text,                              -- "2025 — 2026"
   description jsonb not null default '{}',
   skills text[] not null default '{}',
+  is_current boolean not null default false, -- « En ce moment » → bandeau Currently
   sort int not null default 0,
   published boolean not null default true,
   created_at timestamptz not null default now(),
@@ -114,6 +116,7 @@ create table if not exists public.projects (
   images jsonb not null default '[]',       -- [{"url":"...","alt":{"fr","en"}}]
   links jsonb not null default '[]',        -- [{"label":"...","url":"..."}]
   project_date date,
+  is_current boolean not null default false, -- « En ce moment » → bandeau Currently
   sort int not null default 0,
   published boolean not null default false,
   created_at timestamptz not null default now(),
@@ -131,6 +134,9 @@ create table if not exists public.books (
   note jsonb not null default '{}',         -- note personnelle courte
   comment jsonb not null default '{}',      -- commentaire long
   read_date date,
+  is_current boolean not null default false, -- « En ce moment » → bandeau Currently
+  keywords text[] not null default '{}',      -- mots-clés animés
+  media jsonb not null default '[]',        -- [{"url","type":"image|video"}]
   sort int not null default 0,
   published boolean not null default true,
   created_at timestamptz not null default now(),
@@ -139,8 +145,11 @@ create table if not exists public.books (
 
 create table if not exists public.travels (
   id uuid primary key default gen_random_uuid(),
-  place text not null,
+  kind text not null default 'visited' check (kind in ('visited','lived')), -- voyage ou ville vécue
+  city text,
+  place text default '',
   country text not null default '',
+  country_code text,                        -- ISO numérique (carte du monde)
   lat double precision,
   lng double precision,
   visited text,                             -- "Été 2024"
@@ -148,6 +157,9 @@ create table if not exists public.travels (
   anecdote jsonb not null default '{}',
   cover_url text,
   photos jsonb not null default '[]',
+  is_current boolean not null default false, -- « En ce moment » → bandeau Currently
+  keywords text[] not null default '{}',      -- mots-clés animés
+  media jsonb not null default '[]',        -- [{"url","type":"image|video"}]
   sort int not null default 0,
   published boolean not null default true,
   created_at timestamptz not null default now(),
@@ -162,6 +174,7 @@ create table if not exists public.tools (
   years numeric(4,1),
   usage jsonb not null default '{}',
   context jsonb not null default '{}',
+  is_current boolean not null default false, -- « En ce moment » → bandeau Currently
   sort int not null default 0,
   published boolean not null default true,
   created_at timestamptz not null default now(),
@@ -188,6 +201,8 @@ create table if not exists public.music (
   cover_url text,
   link text,
   is_current boolean not null default false,
+  keywords text[] not null default '{}',      -- mots-clés animés
+  media jsonb not null default '[]',        -- [{"url","type":"image|video"}]
   sort int not null default 0,
   published boolean not null default true,
   created_at timestamptz not null default now(),
@@ -210,6 +225,9 @@ create table if not exists public.interests (
   title jsonb not null default '{}',
   description jsonb not null default '{}',
   image_url text,
+  is_current boolean not null default false, -- « En ce moment » → bandeau Currently
+  keywords text[] not null default '{}',      -- mots-clés animés
+  media jsonb not null default '[]',        -- [{"url","type":"image|video"}]
   sort int not null default 0,
   published boolean not null default true,
   created_at timestamptz not null default now(),
@@ -264,6 +282,12 @@ drop policy if exists "admin write" on public.ui_texts;
 create policy "public read" on public.ui_texts for select using (true);
 create policy "admin write" on public.ui_texts for all to authenticated using (public.is_admin()) with check (public.is_admin());
 
+-- Droits API (la sécurité reste assurée par RLS)
+grant usage on schema public to anon, authenticated;
+grant select on all tables in schema public to anon, authenticated;
+grant insert, update, delete on all tables in schema public to authenticated;
+grant execute on function public.is_admin() to anon, authenticated;
+
 insert into public.profile (id) values (1) on conflict do nothing;
 insert into public.settings (id) values (1) on conflict do nothing;
 
@@ -272,7 +296,7 @@ insert into public.settings (id) values (1) on conflict do nothing;
 -- Taille max 8 Mo, images uniquement.
 -- ---------------------------------------------------------------------
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values ('media', 'media', true, 8388608, array['image/jpeg','image/png','image/webp','image/avif'])
+values ('media', 'media', true, 52428800, array['image/jpeg','image/png','image/webp','image/avif','video/mp4','video/webm','video/quicktime'])
 on conflict (id) do update set
   public = excluded.public,
   file_size_limit = excluded.file_size_limit,

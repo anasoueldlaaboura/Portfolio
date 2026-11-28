@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
  * Curseur discret : point + anneau.
  * - liens/boutons : l'anneau grossit
  * - [data-cursor="Voir"] : l'anneau devient une pastille avec le libellé
+ * - [data-cursor-link] : anneau agrandi sans libellé (ex. pays de la carte, pour ne pas masquer le contenu)
  * Désactivé sur écrans tactiles et en mouvement réduit.
  */
 export default function Cursor() {
@@ -32,7 +33,7 @@ export default function Cursor() {
       raf = requestAnimationFrame(tick);
     };
     const over = (e: Event) => {
-      const el = (e.target as HTMLElement).closest<HTMLElement>("[data-cursor], a, button, [role='button'], label, select");
+      const el = (e.target as Element).closest<HTMLElement>("[data-cursor], [data-cursor-link], a, button, [role='button'], label, select");
       if (!el) { setState("idle"); setLabel(""); return; }
       const l = el.dataset.cursor;
       if (l) { setState("label"); setLabel(l); } else { setState("link"); setLabel(""); }

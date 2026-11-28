@@ -1,55 +1,48 @@
 "use client";
-import { motion, useScroll, useTransform } from "motion/react";
-import { useRef } from "react";
+import { useState } from "react";
+import Keywords from "@/components/life/Keywords";
+import LifeDialog from "@/components/life/LifeDialog";
+import MediaGrid from "@/components/life/MediaGrid";
+import { Reveal } from "@/components/motion/Reveal";
 import Media from "@/components/site/Media";
+import type { MediaItem } from "@/lib/types";
 
-type Item = { id: string; title: string; description: string; image?: string | null };
+type Item = { id: string; title: string; media: MediaItem[]; keywords: string[] };
 
-/** Section qui devient horizontale : le scroll vertical fait défiler les centres d'intérêt. */
-export default function Interests({ items }: { items: Item[] }) {
-  const ref = useRef<HTMLElement>(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
-    // largeur d'un item 38vw + gap 4vw ; padding droit 30vw
-  const n = items.length;
-  const shift = n > 1 ? (((n - 1) * 42) / (n * 42 + 30)) * 100 : 0;
-  const x = useTransform(scrollYProgress, [0.05, 0.95], ["0%", `-${shift}%`]);
+/** Centres d'intérêt : une carte par passion (titre + photo). Clic = photos/vidéos et mots-clés. */
+export default function Interests({ items, labels }: { items: Item[]; labels: { title: string; open: string; close: string } }) {
+  const [open, setOpen] = useState<Item | null>(null);
   if (!items.length) return null;
 
   return (
-    <section ref={ref} style={{ height: `${100 + items.length * 40}vh` }} className="relative hidden md:block" aria-label="Interests">
-      <div className="sticky top-0 flex h-screen items-center overflow-hidden">
-        <motion.ul style={{ x }} className="flex gap-[4vw] pl-[var(--gutter)] pr-[30vw]">
-          {items.map((it, i) => (
-            <li key={it.id} className="w-[38vw] shrink-0">
-              <div className="flex items-baseline gap-6">
-                <span className="display display-xl text-bordeaux/20">{String(i + 1).padStart(2, "0")}</span>
-                <h3 className="display display-m">{it.title}</h3>
-              </div>
-              <Media src={it.image} alt={it.title} sizes="38vw" className="mt-6 aspect-[16/11] frame-hover" placeholder={`[${it.title.toUpperCase()} — PHOTO]`} />
-              <p className="mt-5 max-w-md text-lg leading-relaxed text-charcoal">{it.description}</p>
-            </li>
-          ))}
-        </motion.ul>
-      </div>
-    </section>
-  );
-}
-
-/** Version mobile : simple carrousel natif à scroll horizontal. */
-export function InterestsMobile({ items }: { items: Item[] }) {
-  if (!items.length) return null;
-  return (
-    <section className="section md:hidden" aria-label="Interests">
-      <ul className="flex snap-x snap-mandatory gap-5 overflow-x-auto px-[var(--gutter)] pb-4">
-        {items.map((it, i) => (
-          <li key={it.id} className="w-[78vw] shrink-0 snap-start">
-            <span className="kicker text-bordeaux">0{i + 1}</span>
-            <h3 className="display display-m mt-2">{it.title}</h3>
-            <Media src={it.image} alt={it.title} sizes="78vw" className="mt-4 aspect-[4/5]" placeholder="[PHOTO]" />
-            <p className="mt-4 text-charcoal">{it.description}</p>
-          </li>
-        ))}
+    <section id="interests" className="section container-x" aria-labelledby="interests-title">
+      <h2 id="interests-title" className="display display-xl">{labels.title}</h2>
+      <ul className="mt-12 grid grid-cols-2 gap-4 md:grid-cols-4 md:gap-6">
+        {items.map((it, i) => {
+          const cover = it.media.find((m) => m.type === "image");
+          return (
+            <Reveal as="li" key={it.id} delay={i * 0.06}>
+              <button type="button" onClick={() => setOpen(it)} data-cursor={labels.open} className="group block w-full text-left">
+                <Media src={cover?.url} alt={it.title} sizes="(min-width:768px) 25vw, 50vw" className="aspect-[3/4] frame-hover duotone" placeholder={it.title.toUpperCase()} />
+                <span className="mt-3 flex items-baseline justify-between gap-2">
+                  <span className="serif text-2xl transition-colors group-hover:italic group-hover:text-bordeaux md:text-3xl">{it.title}</span>
+                  <span className="kicker text-muted">{String(i + 1).padStart(2, "0")}</span>
+                </span>
+              </button>
+            </Reveal>
+          );
+        })}
       </ul>
+
+      <LifeDialog open={!!open} onClose={() => setOpen(null)} label={open?.title ?? ""} closeLabel={labels.close}>
+        {open && (
+          <>
+            <h3 className="display display-l pr-24">{open.title}</h3>
+            <Keywords words={open.keywords} className="mt-6 border-y border-ink/15 py-4" />
+            <div className="mt-8"><MediaGrid items={open.media} alt={open.title} /></div>
+          </>
+        )}
+      </LifeDialog>
     </section>
   );
 }

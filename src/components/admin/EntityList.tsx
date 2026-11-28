@@ -2,11 +2,11 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { deleteEntity, reorder, togglePublished } from "@/app/admin/actions";
+import { deleteEntity, reorder, toggleFlag } from "@/app/admin/actions";
 
-type Row = { id: string; published: boolean; title: string; sub: string; thumb: string | null };
+type Row = { id: string; published: boolean; current?: boolean; title: string; sub: string; thumb: string | null };
 
-export default function EntityList({ entityKey, rows: initial, empty }: { entityKey: string; rows: Row[]; empty: string }) {
+export default function EntityList({ entityKey, rows: initial, empty, hasCurrent, single }: { entityKey: string; rows: Row[]; empty: string; hasCurrent?: boolean; single?: boolean }) {
   const [rows, setRows] = useState(initial);
   const [error, setError] = useState("");
   const [pending, start] = useTransition();
@@ -45,14 +45,25 @@ export default function EntityList({ entityKey, rows: initial, empty }: { entity
               <p className="truncate font-medium">{r.title || "(sans titre)"}</p>
               {r.sub && <p className="truncate text-sm text-muted">{r.sub}</p>}
             </Link>
+            {hasCurrent && (
+              <button type="button" aria-pressed={!!r.current} title="Afficher dans le bandeau « Currently »"
+                onClick={() => {
+                  const v = !r.current;
+                  setRows(rows.map((x) => (x.id === r.id ? { ...x, current: v } : single && v ? { ...x, current: false } : x)));
+                  run(() => toggleFlag(entityKey, r.id, "is_current", v));
+                }}
+                className={`whitespace-nowrap rounded-full border px-3 py-1 text-xs font-semibold transition ${r.current ? "border-bordeaux bg-bordeaux text-white" : "border-[#d8d2c8] text-muted hover:border-bordeaux hover:text-bordeaux"}`}>
+                {r.current ? "● En ce moment" : "○ En ce moment"}
+              </button>
+            )}
             <label className="flex items-center gap-2 text-sm">
               <input type="checkbox" checked={r.published}
                 onChange={(e) => {
                   const v = e.target.checked;
                   setRows(rows.map((x) => (x.id === r.id ? { ...x, published: v } : x)));
-                  run(() => togglePublished(entityKey, r.id, v));
+                  run(() => toggleFlag(entityKey, r.id, "published", v));
                 }} />
-              Publié
+              Visible
             </label>
             <Link href={`/admin/${entityKey}/${r.id}`} className="admin-btn admin-btn-ghost">Modifier</Link>
             <button type="button" className="admin-btn admin-btn-danger"

@@ -12,6 +12,7 @@ import Nav from "@/components/site/Nav";
 import { isLocale, locales } from "@/i18n/config";
 import { getDict, getSiteData } from "@/lib/data";
 import { tr } from "@/lib/l10n";
+import { isOn, LIFE_SECTIONS } from "@/lib/sections";
 import { SITE_URL } from "@/lib/supabase/env";
 
 export const revalidate = 60;
@@ -57,7 +58,8 @@ export default async function LocaleLayout({ children, params }: { children: Rea
       <body>
         <a href="#main" className="skip-link">{dict.a11y.skip}</a>
         <SmoothScroll>
-          <Nav locale={locale} dict={dict} name={profile.name} linkedin={settings.linkedin_url} />
+          <Nav locale={locale} dict={dict} name={profile.name} linkedin={settings.linkedin_url}
+            show={{ about: isOn(settings.sections, "about"), work: isOn(settings.sections, "work"), life: LIFE_SECTIONS.some((k) => isOn(settings.sections, k)) }} />
           {children}
         </SmoothScroll>
         <Cursor />

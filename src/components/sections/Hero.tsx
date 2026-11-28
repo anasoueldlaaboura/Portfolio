@@ -8,9 +8,10 @@ const ease = [0.22, 1, 0.36, 1] as const;
 type Props = {
   name: string; tagline: string; headline: string; domain: string; location?: string | null;
   portrait?: string | null; portraitAlt: string; labels: { scroll: string; basedIn: string; available: string };
+  languages?: string[];
 };
 
-export default function Hero({ name, tagline, headline, domain, location, portrait, portraitAlt, labels }: Props) {
+export default function Hero({ name, tagline, headline, domain, location, portrait, portraitAlt, labels, languages = [] }: Props) {
   const ref = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
   const nameY = useTransform(scrollYProgress, [0, 1], ["0%", "-35%"]);
@@ -27,6 +28,11 @@ export default function Hero({ name, tagline, headline, domain, location, portra
         <motion.span initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.2, duration: 1, ease }}>{domain}</motion.span>
         <motion.span initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.3, duration: 1, ease }} className="hidden text-right md:block">
           {labels.available}
+          {languages.length > 0 && (
+            <a href="#languages" className="mt-2 flex justify-end gap-2 text-ink" aria-label={languages.join(", ")}>
+              {languages.map((c) => <span key={c} className="border border-ink/25 px-1.5 py-0.5 transition-colors hover:border-bordeaux hover:text-bordeaux">{c}</span>)}
+            </a>
+          )}
         </motion.span>
       </motion.div>
 

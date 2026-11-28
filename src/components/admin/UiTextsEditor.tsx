@@ -5,7 +5,7 @@ import { saveUiTexts } from "@/app/admin/actions";
 type Row = { key: string; group: string; defaults: { fr: string; en: string } };
 type Vals = Record<string, { fr?: string; en?: string }>;
 
-export default function UiTextsEditor({ rows, groups, initial }: { rows: Row[]; groups: Record<string, string>; initial: Vals }) {
+export default function UiTextsEditor({ rows, groups, initial, single }: { rows: Row[]; groups: Record<string, string>; initial: Vals; single?: boolean }) {
   const [vals, setVals] = useState<Vals>(initial);
   const [dirty, setDirty] = useState<Set<string>>(new Set());
   const [q, setQ] = useState("");
@@ -16,7 +16,9 @@ export default function UiTextsEditor({ rows, groups, initial }: { rows: Row[]; 
     const s = q.toLowerCase();
     return rows.filter((r) => !s || [r.key, r.defaults.fr, r.defaults.en, vals[r.key]?.fr, vals[r.key]?.en].some((x) => x?.toLowerCase().includes(s)));
   }, [q, rows, vals]);
-  const byGroup = Object.keys(groups).map((g) => [g, filtered.filter((r) => r.group === g)] as const).filter(([, r]) => r.length);
+  const byGroup = single
+    ? [["", filtered] as const]
+    : Object.keys(groups).map((g) => [g, filtered.filter((r) => r.group === g)] as const).filter(([, r]) => r.length);
 
   const set = (key: string, lang: "fr" | "en", v: string) => {
     setVals((s) => ({ ...s, [key]: { ...s[key], [lang]: v } }));
@@ -33,12 +35,12 @@ export default function UiTextsEditor({ rows, groups, initial }: { rows: Row[]; 
     });
 
   return (
-    <div className="mt-8">
-      <input type="search" placeholder="Rechercher un texte…" value={q} onChange={(e) => setQ(e.target.value)} className="admin-input max-w-md" aria-label="Rechercher" />
-      <div className="mt-8 space-y-10">
+    <div className={single ? "mt-4" : "mt-8"}>
+      {!single && <input type="search" placeholder="Rechercher un texte…" value={q} onChange={(e) => setQ(e.target.value)} className="admin-input max-w-md" aria-label="Rechercher" />}
+      <div className={single ? "space-y-4" : "mt-8 space-y-10"}>
         {byGroup.map(([g, list]) => (
           <section key={g}>
-            <h2 className="text-lg font-semibold">{groups[g]}</h2>
+            {g && <h2 className="text-lg font-semibold">{groups[g]}</h2>}
             <ul className="mt-3 divide-y divide-[#ebe6de] rounded-lg border border-[#e3ddd3] bg-white">
               {list.map((r) => {
                 const v = vals[r.key] ?? {};
@@ -64,7 +66,7 @@ export default function UiTextsEditor({ rows, groups, initial }: { rows: Row[]; 
           </section>
         ))}
       </div>
-      <div className="sticky bottom-0 mt-8 flex items-center gap-4 border-t border-[#e3ddd3] bg-[#f7f5f1]/95 py-4 backdrop-blur">
+      <div className={`${single ? "" : "sticky bottom-0"} mt-6 flex items-center gap-4 border-t border-[#e3ddd3] bg-[#f7f5f1]/95 py-4 backdrop-blur`}>
         <button type="button" onClick={save} disabled={pending || dirty.size === 0} className="admin-btn">
           {pending ? "Enregistrement…" : `Enregistrer${dirty.size ? ` (${dirty.size})` : ""}`}
         </button>

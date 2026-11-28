@@ -3,15 +3,16 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { saveEntity } from "@/app/admin/actions";
 import { getEntity, type Field } from "@/lib/admin/schema";
-import ImageField, { uploadImage } from "./ImageField";
+import ImageField, { uploadImage, uploadMedia } from "./ImageField";
 import LivePreview from "./LivePreview";
+import countries from "@/content/countries.json";
 
 type L = { fr?: string; en?: string };
 type V = Record<string, unknown>;
 
 const defaults: Record<Field["type"], unknown> = {
   text: "", textarea: "", slug: "", url: null, image: null, l10n: {}, l10n_long: {}, images: [], links: [], tags: [],
-  number: null, select: undefined, boolean: false, date: null, languages: [],
+  number: null, select: undefined, boolean: false, date: null, languages: [], country: null, media: [],
 };
 
 export default function EntityForm({ entityKey, id, initial }: { entityKey: string; id: string | null; initial: V }) {
@@ -29,8 +30,8 @@ export default function EntityForm({ entityKey, id, initial }: { entityKey: stri
     start(async () => {
       const r = await saveEntity(entityKey, id, values);
       if (!r.ok) { setMsg({ ok: false, text: r.error }); return; }
-      setMsg({ ok: true, text: "Enregistré ✓" });
-      if (!entity.singleton && !id && r.id) router.replace(`/admin/${entityKey}/${r.id}`);
+      // Retour automatique : au menu pour une section, à la liste pour un élément
+      router.push(entity.singleton ? `/admin?saved=${entityKey}` : `/admin/${entityKey}?saved=1`);
       router.refresh();
     });
   }
@@ -45,7 +46,8 @@ export default function EntityForm({ entityKey, id, initial }: { entityKey: stri
         </div>
       ))}
       <div className="sticky bottom-0 -mx-2 flex items-center gap-4 border-t border-[#e3ddd3] bg-[#f7f5f1]/95 px-2 py-4 backdrop-blur">
-        <button type="submit" disabled={pending} className="admin-btn">{pending ? "Enregistrement…" : "Enregistrer"}</button>
+        <button type="submit" disabled={pending} className="admin-btn">{pending ? "Enregistrement…" : "Enregistrer et revenir"}</button>
+        <button type="button" onClick={() => router.back()} className="admin-btn admin-btn-ghost">Annuler</button>
         {msg && <p role="status" className={`text-sm ${msg.ok ? "text-olive" : "text-[#a3241f]"}`}>{msg.text}</p>}
       </div>
       </div>
@@ -73,6 +75,11 @@ function FieldInput({ field: f, value, onChange, folder }: { field: Field; value
       return <>{label}<input id={id} type="date" className="admin-input max-w-56" value={(value as string) ?? ""} onChange={(e) => onChange(e.target.value || null)} /></>;
     case "boolean":
       return <label className="flex items-center gap-3 font-medium"><input id={id} type="checkbox" checked={Boolean(value)} onChange={(e) => onChange(e.target.checked)} className="h-4 w-4" />{f.label}</label>;
+    case "country":
+      return <>{label}<select id={id} className="admin-input max-w-sm" value={(value as string) ?? ""} required={f.required}
+        onChange={(e) => onChange(e.target.value || null)}>
+        <option value="">— Choisir un pays —</option>
+        {countries.map((c) => <option key={c.code} value={c.code}>{c.fr}</option>)}</select></>;
     case "select":
       return <>{label}<select id={id} className="admin-input max-w-xs" value={(value as string) ?? ""} onChange={(e) => onChange(e.target.value)}>
         {f.options?.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select></>;
@@ -95,11 +102,11 @@ function FieldInput({ field: f, value, onChange, folder }: { field: Field; value
         </fieldset>
       );
     }
-    case "tags": {
-      const arr = (value as string[]) ?? [];
-      return <>{label}<input id={id} className="admin-input" defaultValue={arr.join(", ")} placeholder="SQL, Power BI, Python"
-        onBlur={(e) => onChange(e.target.value.split(",").map((s) => s.trim()).filter(Boolean))} />
-        <p className="mt-1 text-xs text-muted">Séparés par des virgules.</p></>;
+    case "tags":
+      return <TagsInput id={id} label={label} value={(value as string[]) ?? []} onChange={onChange} />;
+    case "media": {
+      const arr = (value as { url: string; type: "image" | "video" }[]) ?? [];
+      return <MediaInput label={f.label} value={arr} onChange={onChange} folder={folder} />;
     }
     case "image":
       return <>{label}<ImageField id={id} value={(value as string) ?? null} onChange={onChange} folder={folder} /></>;
@@ -151,7 +158,7 @@ function FieldInput({ field: f, value, onChange, folder }: { field: Field; value
       );
     }
     case "languages": {
-      const arr = (value as { name: L; level: string }[]) ?? [];
+      const arr = (value as { name: L; level: string; hello?: string }[]) ?? [];
       return (
         <fieldset>
           <legend className="admin-label">{f.label}</legend>
@@ -160,12 +167,83 @@ function FieldInput({ field: f, value, onChange, folder }: { field: Field; value
               <input aria-label="Nom FR" placeholder="Français" className="admin-input" value={l.name.fr ?? ""} onChange={(e) => onChange(arr.map((x, j) => (j === i ? { ...x, name: { ...x.name, fr: e.target.value } } : x)))} />
               <input aria-label="Nom EN" placeholder="French" className="admin-input" value={l.name.en ?? ""} onChange={(e) => onChange(arr.map((x, j) => (j === i ? { ...x, name: { ...x.name, en: e.target.value } } : x)))} />
               <input aria-label="Niveau" placeholder="C1" className="admin-input max-w-20" value={l.level} onChange={(e) => onChange(arr.map((x, j) => (j === i ? { ...x, level: e.target.value } : x)))} />
+              <input aria-label="Salutation" placeholder="Bonjour" title="Mot affiché en grand (ex. Ciao, Hola)" className="admin-input max-w-32" value={l.hello ?? ""} onChange={(e) => onChange(arr.map((x, j) => (j === i ? { ...x, hello: e.target.value } : x)))} />
               <button type="button" className="admin-btn admin-btn-danger" onClick={() => onChange(arr.filter((_, j) => j !== i))}>✕</button>
             </div>
           ))}
-          <button type="button" className="admin-btn admin-btn-ghost" onClick={() => onChange([...arr, { name: {}, level: "" }])}>+ Langue</button>
+          <p className="mb-2 text-xs text-muted">Nom FR · Nom EN · Niveau (A1→C2 ou « Natif ») · Salutation affichée en grand</p>
+          <button type="button" className="admin-btn admin-btn-ghost" onClick={() => onChange([...arr, { name: {}, level: "", hello: "" }])}>+ Langue</button>
         </fieldset>
       );
     }
   }
+}
+
+/** Mots-clés : saisie libre, séparés par des virgules (aperçu mis à jour en direct). */
+function TagsInput({ id, label, value, onChange }: { id: string; label: React.ReactNode; value: string[]; onChange: (v: unknown) => void }) {
+  const [raw, setRaw] = useState(value.join(", "));
+  return (
+    <>
+      {label}
+      <input id={id} className="admin-input" value={raw} placeholder="ex. Coucher de soleil, Street food, Amis"
+        onChange={(e) => { setRaw(e.target.value); onChange(e.target.value.split(",").map((t) => t.trim()).filter(Boolean)); }} />
+      {value.length > 0 && (
+        <ul className="mt-2 flex flex-wrap gap-1.5">
+          {value.map((t) => <li key={t} className="rounded-full bg-[#f1ede6] px-2.5 py-0.5 text-xs">{t}</li>)}
+        </ul>
+      )}
+    </>
+  );
+}
+
+/** Photos & vidéos : envoi multiple, réordonnables, suppression. */
+function MediaInput({ label, value, onChange, folder }: { label: string; value: { url: string; type: "image" | "video" }[]; onChange: (v: unknown) => void; folder: string }) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const move = (i: number, d: -1 | 1) => {
+    const j = i + d;
+    if (j < 0 || j >= value.length) return;
+    const next = [...value];
+    [next[i], next[j]] = [next[j], next[i]];
+    onChange(next);
+  };
+  return (
+    <fieldset>
+      <legend className="admin-label">{label}</legend>
+      {value.length > 0 && (
+        <ul className="mb-3 grid grid-cols-3 gap-2 sm:grid-cols-5">
+          {value.map((m, i) => (
+            <li key={m.url} className="group relative">
+              {m.type === "video"
+                ? <video src={m.url} muted className="aspect-square w-full rounded object-cover" />
+                // eslint-disable-next-line @next/next/no-img-element
+                : <img src={m.url} alt="" className="aspect-square w-full rounded object-cover" />}
+              {i === 0 && <span className="absolute left-1 top-1 rounded bg-ink px-1.5 text-[0.6rem] font-bold text-white">COUVERTURE</span>}
+              {m.type === "video" && <span className="absolute bottom-1 left-1 rounded bg-ink/80 px-1.5 text-[0.6rem] text-white">▶ vidéo</span>}
+              <div className="absolute right-1 top-1 flex gap-1 opacity-0 transition group-hover:opacity-100">
+                <button type="button" onClick={() => move(i, -1)} aria-label="Avancer" className="rounded bg-white/90 px-1 text-xs">◀</button>
+                <button type="button" onClick={() => move(i, 1)} aria-label="Reculer" className="rounded bg-white/90 px-1 text-xs">▶</button>
+                <button type="button" onClick={() => onChange(value.filter((_, j) => j !== i))} aria-label="Retirer" className="rounded bg-white/90 px-1 text-xs text-[#a3241f]">✕</button>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+      <input type="file" multiple accept="image/jpeg,image/png,image/webp,image/avif,video/mp4,video/webm,video/quicktime" disabled={busy}
+        aria-label={`Ajouter — ${label}`} className="block text-sm"
+        onChange={async (e) => {
+          const files = Array.from(e.target.files ?? []);
+          e.target.value = "";
+          setBusy(true); setError("");
+          const added: { url: string; type: "image" | "video" }[] = [];
+          for (const f of files) {
+            try { added.push(await uploadMedia(f, folder)); } catch (err) { setError((err as Error).message); }
+          }
+          onChange([...value, ...added]);
+          setBusy(false);
+        }} />
+      {busy && <p className="mt-1 text-sm text-muted">Envoi en cours…</p>}
+      {error && <p role="alert" className="mt-1 text-sm text-[#a3241f]">{error}</p>}
+    </fieldset>
+  );
 }

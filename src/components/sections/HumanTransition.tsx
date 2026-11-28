@@ -21,7 +21,7 @@ export default function HumanTransition({ quote, words, kicker }: { quote: strin
   const fg = useTransform(p, [0, 0.3], ["#1d1a17", "#f4eee3"]);
 
   return (
-    <motion.section ref={ref} id="life" style={{ backgroundColor: bg, color: fg }} className="relative h-[320vh]" aria-label={quote}>
+    <motion.section ref={ref} style={{ backgroundColor: bg, color: fg }} className="relative h-[240vh]" aria-label={quote}>
       <div className="sticky top-0 flex h-[100svh] flex-col justify-center overflow-hidden">
         <p className="kicker container-x absolute top-24 opacity-70">{kicker}</p>
 

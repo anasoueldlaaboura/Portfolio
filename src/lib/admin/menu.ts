@@ -1,0 +1,52 @@
+import type { SectionKey } from "@/lib/sections";
+
+/**
+ * Menu principal de l'admin : mêmes sections, même ordre que le portfolio.
+ * - entity : page d'édition (clé dans ENTITIES)
+ * - section : interrupteur afficher / masquer (absent = toujours affiché)
+ * - uiKeys : titres de la section, modifiables en haut de sa page
+ */
+export type MenuItem = { entity: string; label: string; desc: string; section?: SectionKey; uiKeys?: string[] };
+export type MenuGroup = { title: string; items: MenuItem[] };
+
+export const MENU: MenuGroup[] = [
+  {
+    title: "Haut de page",
+    items: [
+      { entity: "hero", label: "Présentation", desc: "Ton prénom, ta phrase d'accroche, ton portrait.", uiKeys: ["hero.available", "hero.basedIn", "hero.scroll"] },
+      { entity: "currently", label: "Bandeau Currently", desc: "Le bandeau qui défile. Il se remplit tout seul avec ce que tu marques « En ce moment ».", section: "ticker", uiKeys: ["currently.studying", "currently.working", "currently.building", "currently.reading", "currently.learning", "currently.into", "currently.exploring", "currently.listening"] },
+      { entity: "intro", label: "Introduction", desc: "La grande phrase qui s'allume au scroll.", section: "intro" },
+    ],
+  },
+  {
+    title: "Parcours",
+    items: [
+      { entity: "about", label: "À propos", desc: "Qui tu es, ce que tu cherches.", section: "about", uiKeys: ["about.kicker", "about.title", "about.lookingFor"] },
+      { entity: "languages", label: "Langues", desc: "Tes langues et leur niveau.", section: "languages", uiKeys: ["languages.kicker", "languages.title", "languages.count"] },
+      { entity: "experience", label: "Expériences", desc: "Tes postes et stages.", section: "experience", uiKeys: ["experience.kicker", "experience.title"] },
+      { entity: "education", label: "Formation", desc: "Ton parcours universitaire.", section: "education", uiKeys: ["education.kicker", "education.title"] },
+      { entity: "expertise", label: "Ce que je fais", desc: "Tes domaines : Data, BI, Business Analysis…", section: "expertise", uiKeys: ["work.kicker", "work.title"] },
+      { entity: "projects", label: "Projets", desc: "Tes études de cas.", section: "work", uiKeys: ["work.selected"] },
+      { entity: "tools", label: "Outils", desc: "Power BI, SQL, Python…", section: "tools", uiKeys: ["tools.title"] },
+    ],
+  },
+  {
+    title: "Life",
+    items: [
+      { entity: "transition", label: "Transition Data → Life", desc: "Le passage animé avec ta citation.", section: "transition", uiKeys: ["human.kicker", "human.reveal"] },
+      { entity: "interests", label: "Centres d'intérêt", desc: "Sport, photo, cuisine…", section: "interests", uiKeys: ["interests.title"] },
+      { entity: "books", label: "Livres", desc: "Titre, auteur, photo, mots-clés.", section: "books", uiKeys: ["books.title"] },
+      { entity: "travels", label: "Voyages & villes", desc: "La carte : pays visités et villes où tu as vécu.", section: "travel", uiKeys: ["travel.title", "travel.visited", "travel.lived", "travel.livedHere"] },
+      { entity: "music", label: "Musique", desc: "Le lecteur vinyle.", section: "music", uiKeys: ["music.title"] },
+      { entity: "gallery", label: "Galerie", desc: "Tes photos.", section: "gallery", uiKeys: ["gallery.title"] },
+    ],
+  },
+  {
+    title: "Fin de page",
+    items: [
+      { entity: "contact", label: "Contact LinkedIn", desc: "Ton lien LinkedIn et la phrase du bas de page.", section: "connect", uiKeys: ["connect.kicker", "connect.title", "connect.cta"] },
+    ],
+  },
+];
+
+export const findMenuItem = (entity: string) => MENU.flatMap((g) => g.items).find((i) => i.entity === entity);

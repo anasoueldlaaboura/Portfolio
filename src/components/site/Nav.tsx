@@ -8,7 +8,7 @@ import type { Dictionary } from "@/i18n/dictionaries";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
-export default function Nav({ locale, dict, name, linkedin }: { locale: Locale; dict: Dictionary; name: string; linkedin?: string | null }) {
+export default function Nav({ locale, dict, name, linkedin, show }: { locale: Locale; dict: Dictionary; name: string; linkedin?: string | null; show: { about: boolean; work: boolean; life: boolean } }) {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [hidden, setHidden] = useState(false);
@@ -38,11 +38,10 @@ export default function Nav({ locale, dict, name, linkedin }: { locale: Locale; 
 
   const links = [
     { href: `/${locale}`, label: dict.nav.home },
-    { href: `/${locale}#about`, label: dict.nav.about },
-    { href: `/${locale}#work`, label: dict.nav.work },
-    { href: `/${locale}#life`, label: dict.nav.life },
-    { href: `/${locale}#now`, label: dict.nav.now },
-  ];
+    show.about && { href: `/${locale}#about`, label: dict.nav.about },
+    show.work && { href: `/${locale}#work`, label: dict.nav.work },
+    show.life && { href: `/${locale}#life`, label: dict.nav.life },
+  ].filter(Boolean) as { href: string; label: string }[];
 
   return (
     <>

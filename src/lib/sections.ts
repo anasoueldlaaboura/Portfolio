@@ -1,0 +1,30 @@
+/**
+ * Sections activables depuis l'admin (/admin/sections).
+ * Le Hero (présentation initiale) est toujours affiché.
+ * Une section absente de settings.sections est considérée comme active.
+ */
+export const SECTIONS = [
+  { key: "ticker", label: "Bandeau « Currently »", desc: "Le bandeau animé sous le hero : tout ce qui est marqué « En ce moment » + les ajouts manuels." },
+  { key: "intro", label: "Introduction", desc: "La grande phrase qui s'allume au scroll." },
+  { key: "about", label: "À propos", desc: "The person behind the data, ce que je cherche." },
+  { key: "languages", label: "Langues", desc: "Tes langues avec leur niveau (géré dans Profil → Langues parlées)." },
+  { key: "experience", label: "Expériences professionnelles", desc: "Tes postes et stages." },
+  { key: "education", label: "Formation", desc: "Ton parcours universitaire." },
+  { key: "expertise", label: "Ce que je fais", desc: "Les 4 domaines d'expertise." },
+  { key: "work", label: "Projets (Selected work)", desc: "Liste des case studies et leurs pages." },
+  { key: "tools", label: "Outils", desc: "Power BI, SQL, Python…" },
+  { key: "transition", label: "Transition Data → Life", desc: "Le passage animé DATA → LIFE avec la citation." },
+  { key: "interests", label: "Centres d'intérêt", desc: "Sport, photo, cuisine… : titre, photos/vidéos, mots-clés." },
+  { key: "books", label: "Bibliothèque", desc: "Tes livres." },
+  { key: "travel", label: "Voyages & villes", desc: "La carte : pays visités et villes où tu as vécu." },
+  { key: "music", label: "Musique", desc: "Le lecteur vinyle « Currently playing »." },
+  { key: "gallery", label: "Galerie photo", desc: "Les photos de vie." },
+  { key: "connect", label: "Contact LinkedIn", desc: "Le grand « Let's connect »." },
+] as const;
+
+export type SectionKey = (typeof SECTIONS)[number]["key"];
+export type SectionMap = Partial<Record<SectionKey, boolean>>;
+
+export const isOn = (map: SectionMap | null | undefined, key: SectionKey) => map?.[key] !== false;
+
+export const LIFE_SECTIONS: SectionKey[] = ["transition", "interests", "books", "travel", "music", "gallery"];

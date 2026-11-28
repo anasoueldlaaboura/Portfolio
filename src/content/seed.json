@@ -2,7 +2,10 @@
   "profile": {
     "name": "Anas",
     "full_name": "Anas Laaboura",
-    "tagline": { "fr": "DATA × BUSINESS × LIFE", "en": "DATA × BUSINESS × LIFE" },
+    "tagline": {
+      "fr": "DATA × BUSINESS × LIFE",
+      "en": "DATA × BUSINESS × LIFE"
+    },
     "headline": {
       "fr": "Data Analyst. Curieux de tout — des gens, surtout.",
       "en": "Data analyst. Curious about everything — people most of all."
@@ -20,14 +23,48 @@
       "en": "An international opportunity in Data, Business Intelligence or Business Analysis — ideally a hybrid role, right where technology, data and business meet."
     },
     "location": "Paris, France",
-    "domain": { "fr": "Data · Business Intelligence · Business Analysis", "en": "Data · Business Intelligence · Business Analysis" },
+    "domain": {
+      "fr": "Data · Business Intelligence · Business Analysis",
+      "en": "Data · Business Intelligence · Business Analysis"
+    },
     "portrait_url": null,
-    "portrait_alt": { "fr": "Portrait d'Anas", "en": "Portrait of Anas" },
+    "portrait_alt": {
+      "fr": "Portrait d'Anas",
+      "en": "Portrait of Anas"
+    },
     "languages": [
-      { "name": { "fr": "Français", "en": "French" }, "level": "C2" },
-      { "name": { "fr": "Italien", "en": "Italian" }, "level": "C2" },
-      { "name": { "fr": "Anglais", "en": "English" }, "level": "C1" },
-      { "name": { "fr": "Espagnol", "en": "Spanish" }, "level": "B1" }
+      {
+        "name": {
+          "fr": "Français",
+          "en": "French"
+        },
+        "level": "C2",
+        "hello": "Bonjour"
+      },
+      {
+        "name": {
+          "fr": "Italien",
+          "en": "Italian"
+        },
+        "level": "C2",
+        "hello": "Ciao"
+      },
+      {
+        "name": {
+          "fr": "Anglais",
+          "en": "English"
+        },
+        "level": "C1",
+        "hello": "Hello"
+      },
+      {
+        "name": {
+          "fr": "Espagnol",
+          "en": "Spanish"
+        },
+        "level": "B1",
+        "hello": "Hola"
+      }
     ]
   },
   "settings": {
@@ -42,181 +79,473 @@
       "en": "Data Analyst and Business Intelligence Master's student. The human behind the data."
     },
     "og_image_url": null,
-    "footer_note": { "fr": "Fait avec curiosité, à Paris.", "en": "Made with curiosity, in Paris." },
-    "quote": { "fr": "Mais les chiffres ne disent pas tout.", "en": "But numbers aren't everything." }
+    "footer_note": {
+      "fr": "Fait avec curiosité, à Paris.",
+      "en": "Made with curiosity, in Paris."
+    },
+    "quote": {
+      "fr": "Mais les chiffres ne disent pas tout.",
+      "en": "But numbers aren't everything."
+    }
   },
   "timeline": [
     {
       "kind": "work",
-      "title": { "fr": "Data Analyst BI — Alternance", "en": "BI Data Analyst — Apprenticeship" },
+      "title": {
+        "fr": "Data Analyst BI — Alternance",
+        "en": "BI Data Analyst — Apprenticeship"
+      },
       "organization": "Groupama Assurances Mutuelles",
-      "team": { "fr": "Équipe Stratégie d'Entreprise", "en": "Corporate Strategy team" },
+      "team": {
+        "fr": "Équipe Stratégie d'Entreprise",
+        "en": "Corporate Strategy team"
+      },
       "period": "2025 — 2026",
       "description": {
         "fr": "Analyses de marché et projections business, indicateurs de performance, stratégies data-driven, recueil des besoins avec les équipes métier, évaluation du potentiel de développement sur des segments ciblés, contribution à de nouveaux services marketing digitaux.",
         "en": "Market analyses and business projections, performance indicators, data-driven strategy, requirements workshops with business teams, assessing growth potential on target segments, contributing to new digital marketing services."
       },
-      "skills": ["Reporting", "Dashboarding", "Excel", "Marketing", "SAS", "Power BI"]
+      "skills": [
+        "Reporting",
+        "Dashboarding",
+        "Excel",
+        "Marketing",
+        "SAS",
+        "Power BI"
+      ],
+      "is_current": true
     },
     {
       "kind": "work",
-      "title": { "fr": "Data Analyst — Alternance", "en": "Data Analyst — Apprenticeship" },
+      "title": {
+        "fr": "Data Analyst — Alternance",
+        "en": "Data Analyst — Apprenticeship"
+      },
       "organization": "Groupama d'Oc",
-      "team": { "fr": "Surveillance et Qualité Portefeuille", "en": "Portfolio Monitoring & Quality" },
+      "team": {
+        "fr": "Surveillance et Qualité Portefeuille",
+        "en": "Portfolio Monitoring & Quality"
+      },
       "period": "2024 — 2025",
       "description": {
         "fr": "Conception, analyse et suivi de tableaux de bord ; automatisation pour une lecture toujours à jour des données clés.",
         "en": "Designed, analysed and maintained dashboards; automated them so key data is always up to date."
       },
-      "skills": ["Qlik", "Data Manipulation", "Dashboarding", "VBA", "Excel"]
+      "skills": [
+        "Qlik",
+        "Data Manipulation",
+        "Dashboarding",
+        "VBA",
+        "Excel"
+      ],
+      "is_current": false
     },
     {
       "kind": "work",
-      "title": { "fr": "Analyste Data & Web — Stage", "en": "Data & Web Analyst — Internship" },
+      "title": {
+        "fr": "Analyste Data & Web — Stage",
+        "en": "Data & Web Analyst — Internship"
+      },
       "organization": "Mikky SAS",
-      "team": { "fr": "Analyse et développement Web Platform", "en": "Web Platform analytics & development" },
+      "team": {
+        "fr": "Analyse et développement Web Platform",
+        "en": "Web Platform analytics & development"
+      },
       "period": "Feb — Apr 2024",
       "description": {
         "fr": "Conception et automatisation d'outils de collecte de données ; stratégies tirées de l'analyse.",
         "en": "Built and automated data-collection tools; shaped strategy from the analysis."
       },
-      "skills": ["SQL", "Excel", "Python", "AI", "Dataiku", "Communication"]
+      "skills": [
+        "SQL",
+        "Excel",
+        "Python",
+        "AI",
+        "Dataiku",
+        "Communication"
+      ],
+      "is_current": false
     },
     {
       "kind": "education",
-      "title": { "fr": "Master MIAGE — Business Intelligence", "en": "Master's MIAGE — Business Intelligence" },
+      "title": {
+        "fr": "Master MIAGE — Business Intelligence",
+        "en": "Master's MIAGE — Business Intelligence"
+      },
       "organization": "Université Paris-Saclay",
-      "team": { "fr": "Orsay", "en": "Orsay" },
+      "team": {
+        "fr": "Orsay",
+        "en": "Orsay"
+      },
       "period": "2025 — 2027",
       "description": {
         "fr": "Business Intelligence, Big Data, Stratégie d'entreprise, Statistiques, Machine Learning, Finance, Bases de données avancées, Recherche opérationnelle, IA.",
         "en": "Business Intelligence, Big Data, Corporate Strategy, Statistics, Machine Learning, Finance, Advanced Databases, Operations Research, AI."
       },
-      "skills": []
+      "skills": [],
+      "is_current": true
     },
     {
       "kind": "education",
-      "title": { "fr": "Licence MIAGE", "en": "Bachelor's MIAGE" },
+      "title": {
+        "fr": "Licence MIAGE",
+        "en": "Bachelor's MIAGE"
+      },
       "organization": "Université de Toulouse",
-      "team": { "fr": "Toulouse", "en": "Toulouse" },
+      "team": {
+        "fr": "Toulouse",
+        "en": "Toulouse"
+      },
       "period": "2024 — 2025",
       "description": {
         "fr": "Analyse de données, Analyse financière, Droit, Économie, Développement web, Finance, Bases de données, Management.",
         "en": "Data Analysis, Financial Analysis, Law, Economics, Web Development, Finance, Databases, Management."
       },
-      "skills": []
+      "skills": [],
+      "is_current": false
     },
     {
       "kind": "education",
-      "title": { "fr": "Licence Informatique", "en": "Bachelor's in Computer Science" },
+      "title": {
+        "fr": "Licence Informatique",
+        "en": "Bachelor's in Computer Science"
+      },
       "organization": "Université de Montpellier",
-      "team": { "fr": "Montpellier", "en": "Montpellier" },
+      "team": {
+        "fr": "Montpellier",
+        "en": "Montpellier"
+      },
       "period": "2021 — 2024",
       "description": {
         "fr": "Développement web, Bases de données, Big Data, Machine Learning, IA.",
         "en": "Web Development, Databases, Big Data, Machine Learning, AI."
       },
-      "skills": []
+      "skills": [],
+      "is_current": false
     }
   ],
   "expertise": [
     {
-      "title": { "fr": "Data Analysis", "en": "Data Analysis" },
+      "title": {
+        "fr": "Data Analysis",
+        "en": "Data Analysis"
+      },
       "description": {
         "fr": "Explorer, nettoyer, croiser. Voir la tendance avant qu'elle ne devienne évidente.",
         "en": "Explore, clean, cross-reference. Spot the trend before it becomes obvious."
       },
-      "skills": ["SQL", "SAS", "Python", "Excel", "Statistics", "Data Manipulation"]
+      "skills": [
+        "SQL",
+        "SAS",
+        "Python",
+        "Excel",
+        "Statistics",
+        "Data Manipulation"
+      ]
     },
     {
-      "title": { "fr": "Business Intelligence", "en": "Business Intelligence" },
+      "title": {
+        "fr": "Business Intelligence",
+        "en": "Business Intelligence"
+      },
       "description": {
         "fr": "Des tableaux de bord qui se lisent en dix secondes — et qui restent à jour tout seuls.",
         "en": "Dashboards you can read in ten seconds — and that keep themselves up to date."
       },
-      "skills": ["Power BI", "Qlik", "Tableau", "Dashboarding", "Reporting", "KPI", "VBA"]
+      "skills": [
+        "Power BI",
+        "Qlik",
+        "Tableau",
+        "Dashboarding",
+        "Reporting",
+        "KPI",
+        "VBA"
+      ]
     },
     {
-      "title": { "fr": "Business Analysis", "en": "Business Analysis" },
+      "title": {
+        "fr": "Business Analysis",
+        "en": "Business Analysis"
+      },
       "description": {
         "fr": "Écouter le métier, poser les bonnes questions, traduire un besoin en solution.",
         "en": "Listen to the business, ask the right questions, turn a need into a solution."
       },
-      "skills": ["Requirements gathering", "Market analysis", "Business projections", "Data-driven strategy"]
+      "skills": [
+        "Requirements gathering",
+        "Market analysis",
+        "Business projections",
+        "Data-driven strategy"
+      ]
     },
     {
-      "title": { "fr": "Data", "en": "Data" },
+      "title": {
+        "fr": "Data",
+        "en": "Data"
+      },
       "description": {
         "fr": "Préparer, orchestrer, fiabiliser — pour que l'analyse repose sur du solide.",
         "en": "Prepare, orchestrate, make it reliable — so the analysis stands on solid ground."
       },
-      "skills": ["Dataiku", "Talend", "Airflow", "ETL / Data Preparation", "Databases", "Big Data"]
+      "skills": [
+        "Dataiku",
+        "Talend",
+        "Airflow",
+        "ETL / Data Preparation",
+        "Databases",
+        "Big Data"
+      ]
     }
   ],
   "projects": [
     {
       "slug": "project-01",
-      "title": { "fr": "[TITRE DU PROJET]", "en": "[PROJECT TITLE]" },
-      "category": { "fr": "[CATÉGORIE]", "en": "[CATEGORY]" },
-      "summary": { "fr": "[RÉSUMÉ DU PROJET]", "en": "[PROJECT SUMMARY]" },
-      "context": { "fr": "[CONTEXTE]", "en": "[CONTEXT]" },
-      "problem": { "fr": "[LE PROBLÈME]", "en": "[THE PROBLEM]" },
-      "approach": { "fr": "[L'APPROCHE]", "en": "[THE APPROACH]" },
-      "data": { "fr": "[LES DONNÉES]", "en": "[THE DATA]" },
-      "solution": { "fr": "[LA SOLUTION]", "en": "[THE SOLUTION]" },
-      "insight": { "fr": "[L'INSIGHT]", "en": "[THE INSIGHT]" },
-      "impact": { "fr": "[L'IMPACT]", "en": "[THE IMPACT]" },
-      "technologies": ["[TECH]"],
+      "title": {
+        "fr": "[TITRE DU PROJET]",
+        "en": "[PROJECT TITLE]"
+      },
+      "category": {
+        "fr": "[CATÉGORIE]",
+        "en": "[CATEGORY]"
+      },
+      "summary": {
+        "fr": "[RÉSUMÉ DU PROJET]",
+        "en": "[PROJECT SUMMARY]"
+      },
+      "context": {
+        "fr": "[CONTEXTE]",
+        "en": "[CONTEXT]"
+      },
+      "problem": {
+        "fr": "[LE PROBLÈME]",
+        "en": "[THE PROBLEM]"
+      },
+      "approach": {
+        "fr": "[L'APPROCHE]",
+        "en": "[THE APPROACH]"
+      },
+      "data": {
+        "fr": "[LES DONNÉES]",
+        "en": "[THE DATA]"
+      },
+      "solution": {
+        "fr": "[LA SOLUTION]",
+        "en": "[THE SOLUTION]"
+      },
+      "insight": {
+        "fr": "[L'INSIGHT]",
+        "en": "[THE INSIGHT]"
+      },
+      "impact": {
+        "fr": "[L'IMPACT]",
+        "en": "[THE IMPACT]"
+      },
+      "technologies": [
+        "[TECH]"
+      ],
       "skills": [],
       "published": true
     },
     {
       "slug": "project-02",
-      "title": { "fr": "[TITRE DU PROJET]", "en": "[PROJECT TITLE]" },
-      "category": { "fr": "[CATÉGORIE]", "en": "[CATEGORY]" },
-      "summary": { "fr": "[RÉSUMÉ DU PROJET]", "en": "[PROJECT SUMMARY]" },
-      "context": {}, "problem": {}, "approach": {}, "data": {}, "solution": {}, "insight": {}, "impact": {},
-      "technologies": ["[TECH]"],
+      "title": {
+        "fr": "[TITRE DU PROJET]",
+        "en": "[PROJECT TITLE]"
+      },
+      "category": {
+        "fr": "[CATÉGORIE]",
+        "en": "[CATEGORY]"
+      },
+      "summary": {
+        "fr": "[RÉSUMÉ DU PROJET]",
+        "en": "[PROJECT SUMMARY]"
+      },
+      "context": {},
+      "problem": {},
+      "approach": {},
+      "data": {},
+      "solution": {},
+      "insight": {},
+      "impact": {},
+      "technologies": [
+        "[TECH]"
+      ],
       "skills": [],
       "published": true
     },
     {
       "slug": "project-03",
-      "title": { "fr": "[TITRE DU PROJET]", "en": "[PROJECT TITLE]" },
-      "category": { "fr": "[CATÉGORIE]", "en": "[CATEGORY]" },
-      "summary": { "fr": "[RÉSUMÉ DU PROJET]", "en": "[PROJECT SUMMARY]" },
-      "context": {}, "problem": {}, "approach": {}, "data": {}, "solution": {}, "insight": {}, "impact": {},
-      "technologies": ["[TECH]"],
+      "title": {
+        "fr": "[TITRE DU PROJET]",
+        "en": "[PROJECT TITLE]"
+      },
+      "category": {
+        "fr": "[CATÉGORIE]",
+        "en": "[CATEGORY]"
+      },
+      "summary": {
+        "fr": "[RÉSUMÉ DU PROJET]",
+        "en": "[PROJECT SUMMARY]"
+      },
+      "context": {},
+      "problem": {},
+      "approach": {},
+      "data": {},
+      "solution": {},
+      "insight": {},
+      "impact": {},
+      "technologies": [
+        "[TECH]"
+      ],
       "skills": [],
       "published": true
     }
   ],
   "tools": [
-    { "name": "Power BI", "category": "BI", "usage": { "fr": "Dashboarding et reporting", "en": "Dashboarding & reporting" }, "context": { "fr": "Groupama Assurances Mutuelles", "en": "Groupama Assurances Mutuelles" } },
-    { "name": "SQL", "category": "Data", "usage": { "fr": "Requêtage, extraction, analyse", "en": "Querying, extraction, analysis" }, "context": { "fr": "Mikky SAS, Master MIAGE", "en": "Mikky SAS, MIAGE Master's" } },
-    { "name": "SAS", "category": "Data", "usage": { "fr": "Traitement et analyse de données", "en": "Data processing & analysis" }, "context": { "fr": "Groupama Assurances Mutuelles", "en": "Groupama Assurances Mutuelles" } },
-    { "name": "Excel & VBA", "category": "BI", "usage": { "fr": "Analyse, automatisation de tableaux de bord", "en": "Analysis, dashboard automation" }, "context": { "fr": "Groupama d'Oc, Groupama Assurances Mutuelles", "en": "Groupama d'Oc, Groupama Assurances Mutuelles" } },
-    { "name": "Qlik", "category": "BI", "usage": { "fr": "Tableaux de bord de suivi portefeuille", "en": "Portfolio monitoring dashboards" }, "context": { "fr": "Groupama d'Oc", "en": "Groupama d'Oc" } },
-    { "name": "Python", "category": "Data", "usage": { "fr": "Collecte et automatisation", "en": "Data collection & automation" }, "context": { "fr": "Mikky SAS", "en": "Mikky SAS" } },
-    { "name": "Dataiku", "category": "Data", "usage": { "fr": "Préparation de données", "en": "Data preparation" }, "context": { "fr": "Mikky SAS, cursus universitaire", "en": "Mikky SAS, university" } },
-    { "name": "Tableau", "category": "BI", "usage": { "fr": "Data visualisation", "en": "Data visualization" }, "context": { "fr": "Cursus universitaire", "en": "University" } },
-    { "name": "Talend", "category": "Data", "usage": { "fr": "ETL", "en": "ETL" }, "context": { "fr": "Cursus universitaire", "en": "University" } },
-    { "name": "Airflow", "category": "Data", "usage": { "fr": "Orchestration de pipelines", "en": "Pipeline orchestration" }, "context": { "fr": "Cursus universitaire", "en": "University" } }
+    {
+      "name": "Power BI",
+      "category": "BI",
+      "usage": {
+        "fr": "Dashboarding et reporting",
+        "en": "Dashboarding & reporting"
+      },
+      "context": {
+        "fr": "Groupama Assurances Mutuelles",
+        "en": "Groupama Assurances Mutuelles"
+      }
+    },
+    {
+      "name": "SQL",
+      "category": "Data",
+      "usage": {
+        "fr": "Requêtage, extraction, analyse",
+        "en": "Querying, extraction, analysis"
+      },
+      "context": {
+        "fr": "Mikky SAS, Master MIAGE",
+        "en": "Mikky SAS, MIAGE Master's"
+      }
+    },
+    {
+      "name": "SAS",
+      "category": "Data",
+      "usage": {
+        "fr": "Traitement et analyse de données",
+        "en": "Data processing & analysis"
+      },
+      "context": {
+        "fr": "Groupama Assurances Mutuelles",
+        "en": "Groupama Assurances Mutuelles"
+      }
+    },
+    {
+      "name": "Excel & VBA",
+      "category": "BI",
+      "usage": {
+        "fr": "Analyse, automatisation de tableaux de bord",
+        "en": "Analysis, dashboard automation"
+      },
+      "context": {
+        "fr": "Groupama d'Oc, Groupama Assurances Mutuelles",
+        "en": "Groupama d'Oc, Groupama Assurances Mutuelles"
+      }
+    },
+    {
+      "name": "Qlik",
+      "category": "BI",
+      "usage": {
+        "fr": "Tableaux de bord de suivi portefeuille",
+        "en": "Portfolio monitoring dashboards"
+      },
+      "context": {
+        "fr": "Groupama d'Oc",
+        "en": "Groupama d'Oc"
+      }
+    },
+    {
+      "name": "Python",
+      "category": "Data",
+      "usage": {
+        "fr": "Collecte et automatisation",
+        "en": "Data collection & automation"
+      },
+      "context": {
+        "fr": "Mikky SAS",
+        "en": "Mikky SAS"
+      }
+    },
+    {
+      "name": "Dataiku",
+      "category": "Data",
+      "usage": {
+        "fr": "Préparation de données",
+        "en": "Data preparation"
+      },
+      "context": {
+        "fr": "Mikky SAS, cursus universitaire",
+        "en": "Mikky SAS, university"
+      }
+    },
+    {
+      "name": "Tableau",
+      "category": "BI",
+      "usage": {
+        "fr": "Data visualisation",
+        "en": "Data visualization"
+      },
+      "context": {
+        "fr": "Cursus universitaire",
+        "en": "University"
+      }
+    },
+    {
+      "name": "Talend",
+      "category": "Data",
+      "usage": {
+        "fr": "ETL",
+        "en": "ETL"
+      },
+      "context": {
+        "fr": "Cursus universitaire",
+        "en": "University"
+      }
+    },
+    {
+      "name": "Airflow",
+      "category": "Data",
+      "usage": {
+        "fr": "Orchestration de pipelines",
+        "en": "Pipeline orchestration"
+      },
+      "context": {
+        "fr": "Cursus universitaire",
+        "en": "University"
+      }
+    }
   ],
   "now_items": [
-    { "label": { "fr": "En ce moment, je construis", "en": "Currently working on" }, "value": { "fr": "Ma dernière année de Master et mon alternance Data chez Groupama", "en": "My final Master's year and my data apprenticeship at Groupama" } },
-    { "label": { "fr": "Objectif", "en": "Current goal" }, "value": { "fr": "Une opportunité internationale en Data / BI", "en": "An international role in Data / BI" } },
-    { "label": { "fr": "J'écoute", "en": "Listening to" }, "value": { "fr": "R&B & Reggaeton", "en": "R&B & Reggaeton" } },
-    { "label": { "fr": "Je lis", "en": "Reading" }, "value": { "fr": "[LIVRE EN COURS]", "en": "[CURRENTLY READING]" } },
-    { "label": { "fr": "J'apprends", "en": "Learning" }, "value": { "fr": "[EN COURS D'APPRENTISSAGE]", "en": "[CURRENTLY LEARNING]" } },
-    { "label": { "fr": "J'explore", "en": "Exploring" }, "value": { "fr": "[EN COURS D'EXPLORATION]", "en": "[CURRENTLY EXPLORING]" } }
+    {
+      "label": {
+        "fr": "Objectif",
+        "en": "Current goal"
+      },
+      "value": {
+        "fr": "Une opportunité internationale en Data / BI",
+        "en": "An international role in Data / BI"
+      }
+    },
+    {
+      "label": {
+        "fr": "J'écoute",
+        "en": "Listening to"
+      },
+      "value": {
+        "fr": "R&B & Reggaeton",
+        "en": "R&B & Reggaeton"
+      }
+    }
   ],
-  "interests": [
-    { "title": { "fr": "Les livres", "en": "Books" }, "description": { "fr": "[POURQUOI LES LIVRES]", "en": "[WHY BOOKS]" } },
-    { "title": { "fr": "Les gens", "en": "People" }, "description": { "fr": "[POURQUOI LES GENS]", "en": "[WHY PEOPLE]" } },
-    { "title": { "fr": "Le voyage", "en": "Travel" }, "description": { "fr": "[POURQUOI LE VOYAGE]", "en": "[WHY TRAVEL]" } },
-    { "title": { "fr": "La musique", "en": "Music" }, "description": { "fr": "R&B, Reggaeton — et tout ce qui fait bouger.", "en": "R&B, reggaeton — and anything that moves you." } }
-  ],
+  "interests": [],
   "books": [],
   "travels": [],
   "music": [],

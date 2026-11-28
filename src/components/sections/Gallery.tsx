@@ -11,13 +11,14 @@ const OFFSETS = ["md:mt-0", "md:mt-40", "md:mt-16", "md:mt-64"];
 const SPEEDS = [30, 90, 50, 120];
 
 export default function Gallery({ items, locale, dict }: { items: GalleryItem[]; locale: Locale; dict: Dictionary }) {
-  const list = items.length
-    ? items
-    : (["portrait", "landscape", "portrait", "square"] as const).map((f, i) => ({ id: `ph${i}`, image_url: "", alt: {}, caption: {}, format: f, sort: i }));
+  if (!items.length) return null;
+  // Format automatique : rythme portrait / paysage / carré pour une composition asymétrique
+  const PATTERN = ["portrait", "landscape", "square", "portrait", "wide", "portrait"] as const;
+  const list = items.map((g, i) => ({ ...g, format: PATTERN[i % PATTERN.length] }));
   const cols = [0, 1, 2].map((c) => list.filter((_, i) => i % 3 === c));
 
   return (
-    <section className="section container-x overflow-hidden" aria-labelledby="gallery-title">
+    <section id="gallery" className="section container-x overflow-hidden" aria-labelledby="gallery-title">
       <RevealWords id="gallery-title" as="h2" text={dict.gallery.title} className="display display-xl" />
       <div className="mt-14 grid grid-cols-2 gap-4 md:grid-cols-3 md:gap-8">
         {cols.map((col, c) => (
@@ -26,7 +27,7 @@ export default function Gallery({ items, locale, dict }: { items: GalleryItem[];
               <Parallax key={g.id} amount={SPEEDS[c]}>
                 <Reveal>
                   <figure>
-                    <Media src={g.image_url || null} alt={tr(g.alt, locale)} sizes="(min-width:768px) 33vw, 50vw" className={`${RATIO[g.format]} frame-hover`} placeholder="[PHOTO]" />
+                    <Media src={g.image_url || null} alt={tr(g.alt, locale) || tr(g.caption, locale) || dict.gallery.title} sizes="(min-width:768px) 33vw, 50vw" className={`${RATIO[g.format]} frame-hover`} placeholder="[PHOTO]" />
                     {tr(g.caption, locale) && <figcaption className="kicker mt-3 text-muted">{tr(g.caption, locale)}</figcaption>}
                   </figure>
                 </Reveal>

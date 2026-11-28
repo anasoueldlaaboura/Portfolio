@@ -40,7 +40,10 @@ Sans `.env.local`, le site tourne en mode démo avec le contenu de `src/content/
 Va sur `/admin`, connecte-toi avec ton email et ton mot de passe.
 
 - **Profil, Réglages** : textes principaux, portrait, LinkedIn, SEO, citation.
-- **Projets, Parcours, Expertise, Outils, Livres, Voyages, Musique, Now, Centres d'intérêt, Galerie** : ajouter, modifier, supprimer, publier/masquer, réordonner (▲▼).
+- **Parcours pro** (Expériences, Formation, Expertise, Projets, Outils) : ajouter, modifier, supprimer, publier/masquer, réordonner (▲▼).
+- **Life** (Centres d'intérêt, Livres, Voyages & villes, Musique, Galerie) : un titre (ou un pays), des photos/vidéos et des mots-clés qui défilent.
+- **En ce moment** : un clic dans les listes ajoute l'élément au bandeau « Currently ».
+- **Sections affichées** : activer ou masquer chaque section (sauf le Hero).
 - **Textes du site** : tous les titres de sections, boutons et petites phrases, en FR et EN. Champ vide = texte par défaut.
 - Chaque formulaire a un **aperçu en direct** (FR/EN) avec la typographie du site.
 - Les modifications apparaissent sur le site public en moins d'une minute.

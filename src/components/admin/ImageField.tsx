@@ -17,6 +17,20 @@ export async function uploadImage(file: File, folder: string): Promise<string> {
   return db.storage.from("media").getPublicUrl(path).data.publicUrl;
 }
 
+const VIDEO = ["video/mp4", "video/webm", "video/quicktime"];
+
+/** Photo (compressée) ou vidéo (envoyée telle quelle, 50 Mo max). */
+export async function uploadMedia(file: File, folder: string): Promise<{ url: string; type: "image" | "video" }> {
+  if (!VIDEO.includes(file.type)) return { url: await uploadImage(file, folder), type: "image" };
+  if (file.size > 50 * 1024 * 1024) throw new Error(`${file.name} : vidéo trop lourde (50 Mo max).`);
+  const ext = file.type === "video/webm" ? "webm" : file.type === "video/quicktime" ? "mov" : "mp4";
+  const path = `${folder}/${crypto.randomUUID()}.${ext}`;
+  const db = browserClient();
+  const { error } = await db.storage.from("media").upload(path, file, { contentType: file.type, cacheControl: "31536000", upsert: false });
+  if (error) throw new Error(error.message);
+  return { url: db.storage.from("media").getPublicUrl(path).data.publicUrl, type: "video" };
+}
+
 export default function ImageField({ value, onChange, folder, id }: { value: string | null; onChange: (v: string | null) => void; folder: string; id: string }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");

@@ -65,7 +65,7 @@ body::before {
 }
 
 .container-x { padding-inline: var(--gutter); }
-.section { position: relative; padding-block: clamp(6rem, 14vw, 12rem); }
+.section { position: relative; padding-block: clamp(4.5rem, 9vw, 8.5rem); }
 
 /* ---------- Liens soulignés animés ---------- */
 .ulink { background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size .5s var(--ease-editorial); }
@@ -91,6 +91,12 @@ body::before {
 @media (hover: none), (pointer: coarse) { .cursor-dot, .cursor-ring { display: none; } }
 html.has-cursor, html.has-cursor a, html.has-cursor button { cursor: none; }
 html.has-cursor input, html.has-cursor textarea { cursor: text; }
+/* Fenêtre ouverte (livre, centre d'intérêt) : elle passe au-dessus du curseur personnalisé,
+   on revient donc au curseur natif tant qu'elle est ouverte. */
+html.has-cursor:has(dialog[open]), html.has-cursor:has(dialog[open]) * { cursor: auto; }
+html.has-cursor:has(dialog[open]) :is(a, button, [role="button"]) { cursor: pointer; }
+html:has(dialog[open]) :is(.cursor-dot, .cursor-ring) { display: none; }
+html:not(.has-cursor) [data-cursor-link] { cursor: pointer; }
 
 /* ---------- Image : cadre éditorial ---------- */
 .frame { position: relative; overflow: hidden; background: var(--color-paper); }

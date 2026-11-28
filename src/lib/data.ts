@@ -13,7 +13,7 @@ const COLLECTIONS = [
 /** Contenu de démonstration (issu du CV) utilisé tant que Supabase n'est pas configuré. */
 function seedData(): SiteData {
   const withIds = <T,>(rows: T[], key: string) =>
-    rows.map((r, i) => ({ id: `${key}-${i}`, sort: i, published: true, in_ticker: true, is_current: i === 0, images: [], links: [], photos: [], ...r }));
+    rows.map((r, i) => ({ id: `${key}-${i}`, sort: i, published: true, in_ticker: true, is_current: false, images: [], links: [], photos: [], ...r }));
   const s = seed as unknown as Record<string, unknown[]> & { profile: SiteData["profile"]; settings: SiteData["settings"] };
   const out: Record<string, unknown> = { profile: s.profile, settings: s.settings };
   for (const c of COLLECTIONS) out[c] = withIds((s[c] as unknown[]) ?? [], c);
@@ -35,7 +35,8 @@ export const getSiteData = cache(async (): Promise<SiteData> => {
     COLLECTIONS.forEach((c, i) => (out[c] = lists[i].data ?? []));
     return out as SiteData;
   } catch (e) {
-    console.error("[data] Supabase indisponible, repli sur le contenu local", e);
+    const err = e as { message?: string; code?: string; details?: string; hint?: string };
+    console.error(`[data] Supabase indisponible, repli sur le contenu local — ${err?.code ?? ""} ${err?.message ?? String(e)} ${err?.hint ?? ""}`);
     return seedData();
   }
 });

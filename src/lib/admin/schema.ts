@@ -1,4 +1,5 @@
 import { z } from "zod";
+import countries from "@/content/countries.json";
 
 /**
  * Configuration déclarative de l'admin.
@@ -7,7 +8,7 @@ import { z } from "zod";
  */
 export type FieldType =
   | "text" | "textarea" | "l10n" | "l10n_long" | "image" | "images" | "links" | "tags"
-  | "number" | "select" | "boolean" | "date" | "languages" | "slug" | "url";
+  | "number" | "select" | "boolean" | "date" | "languages" | "slug" | "url" | "country" | "media";
 
 /** Style de l'aperçu en direct (reprend la typographie du site). */
 export type PreviewStyle = "display" | "title" | "lede" | "kicker" | "body" | "quote" | "none";
@@ -19,6 +20,8 @@ export type Field = {
 
 export type Entity = {
   key: string; table: string; label: string; singular: string; singleton?: boolean;
+  /** Restreint l'entité à une partie de la table (ex. timeline où kind = "work"). */
+  filter?: { column: string; value: string };
   fields: Field[];
   /** Champ(s) affichés dans la liste */
   listTitle: (row: Record<string, unknown>) => string;
@@ -29,21 +32,87 @@ const fr = (v: unknown) => (v && typeof v === "object" ? ((v as { fr?: string; e
 
 export const ENTITIES: Entity[] = [
   {
-    key: "profile", table: "profile", label: "Profil", singular: "Profil", singleton: true,
-    listTitle: (r) => String(r.name),
+    key: "hero", table: "profile", label: "Présentation", singular: "Présentation", singleton: true,
+    listTitle: () => "Présentation",
     fields: [
-      { name: "name", label: "Nom affiché (hero)", type: "text", required: true, preview: "display" },
-      { name: "full_name", label: "Nom complet (SEO)", type: "text" },
-      { name: "tagline", label: "Tagline", type: "l10n", preview: "kicker", help: "Séparer les mots par × — ex. DATA × BUSINESS × LIFE" },
+      { name: "name", label: "Ton prénom, en très grand", type: "text", required: true, preview: "display" },
+      { name: "tagline", label: "Sous le prénom", type: "l10n", preview: "kicker", help: "Séparer les mots par × — ex. DATA × BUSINESS × LIFE" },
       { name: "headline", label: "Phrase d'accroche", type: "l10n", preview: "lede" },
-      { name: "domain", label: "Domaine", type: "l10n", preview: "kicker" },
-      { name: "intro", label: "Introduction (Home)", type: "l10n_long", preview: "display" },
-      { name: "about", label: "À propos — texte long", type: "l10n_long", help: "Une ligne vide = nouveau paragraphe. Le 1er paragraphe est mis en avant." },
+      { name: "portrait_url", label: "Portrait", type: "image" },
+      { name: "domain", label: "Domaines (en haut à gauche)", type: "l10n", preview: "kicker" },
+      { name: "location", label: "Ville (en bas à gauche)", type: "text", preview: "kicker" },
+      { name: "full_name", label: "Nom complet (Google, partage LinkedIn)", type: "text" },
+    ],
+  },
+  {
+    key: "currently", table: "now_items", label: "Bandeau Currently", singular: "Élément du bandeau",
+    listTitle: (r) => `${fr(r.label)} — ${fr(r.value)}`,
+    fields: [
+      { name: "label", label: "Libellé", type: "l10n", required: true, preview: "kicker", help: "ex. Currently reading / Je lis" },
+      { name: "value", label: "Valeur", type: "l10n", required: true },
+      { name: "in_ticker", label: "Afficher dans le ticker", type: "boolean" },
+      { name: "published", label: "Visible sur le site", type: "boolean" },
+    ],
+  },
+  {
+    key: "intro", table: "profile", label: "Introduction", singular: "Introduction", singleton: true,
+    listTitle: () => "Introduction",
+    fields: [
+      { name: "intro", label: "La grande phrase qui s'allume au scroll", type: "l10n_long", preview: "display" },
+    ],
+  },
+  {
+    key: "about", table: "profile", label: "À propos", singular: "À propos", singleton: true,
+    listTitle: () => "À propos",
+    fields: [
+      { name: "about", label: "Ton texte", type: "l10n_long", help: "Une ligne vide = nouveau paragraphe. Le 1er paragraphe est mis en avant." },
       { name: "looking_for", label: "Ce que je cherche", type: "l10n_long", preview: "quote" },
-      { name: "location", label: "Localisation", type: "text" },
-      { name: "portrait_url", label: "Portrait (hero)", type: "image" },
-      { name: "portrait_alt", label: "Texte alternatif du portrait", type: "l10n", preview: "none" },
-      { name: "languages", label: "Langues parlées", type: "languages" },
+    ],
+  },
+  {
+    key: "languages", table: "profile", label: "Langues", singular: "Langues", singleton: true,
+    listTitle: () => "Langues",
+    fields: [
+      { name: "languages", label: "Tes langues", type: "languages" },
+    ],
+  },
+  {
+    key: "experience", table: "timeline", label: "Expériences", singular: "Expérience",
+    filter: { column: "kind", value: "work" },
+    listTitle: (r) => fr(r.title), listSub: (r) => `${r.organization} · ${r.period ?? ""}`,
+    fields: [
+      { name: "title", label: "Poste", type: "l10n", required: true, preview: "display" },
+      { name: "organization", label: "Entreprise", type: "text", required: true },
+      { name: "team", label: "Équipe", type: "l10n", preview: "kicker" },
+      { name: "period", label: "Période", type: "text", help: "ex. 2025 — 2026", preview: "kicker" },
+      { name: "description", label: "Missions / réalisations", type: "l10n_long" },
+      { name: "skills", label: "Compétences", type: "tags" },
+      { name: "is_current", label: "En ce moment — afficher dans le bandeau « Currently »", type: "boolean" },
+      { name: "published", label: "Visible sur le site", type: "boolean" },
+    ],
+  },
+  {
+    key: "education", table: "timeline", label: "Formation", singular: "Formation",
+    filter: { column: "kind", value: "education" },
+    listTitle: (r) => fr(r.title), listSub: (r) => `${r.organization} · ${r.period ?? ""}`,
+    fields: [
+      { name: "title", label: "Diplôme", type: "l10n", required: true, preview: "title" },
+      { name: "organization", label: "École / université", type: "text", required: true },
+      { name: "team", label: "Ville", type: "l10n", preview: "kicker" },
+      { name: "period", label: "Période", type: "text", help: "ex. 2025 — 2027", preview: "kicker" },
+      { name: "description", label: "Cours principaux", type: "l10n_long" },
+      { name: "is_current", label: "En ce moment — afficher dans le bandeau « Currently »", type: "boolean" },
+      { name: "published", label: "Visible sur le site", type: "boolean" },
+    ],
+  },
+  {
+    key: "expertise", table: "expertise", label: "Ce que je fais", singular: "Domaine",
+    listTitle: (r) => fr(r.title),
+    fields: [
+      { name: "title", label: "Domaine", type: "l10n", required: true, preview: "display" },
+      { name: "description", label: "Description", type: "l10n_long" },
+      { name: "skills", label: "Compétences", type: "tags" },
+      { name: "published", label: "Visible sur le site", type: "boolean" },
     ],
   },
   {
@@ -67,31 +136,8 @@ export const ENTITIES: Entity[] = [
       { name: "skills", label: "Compétences", type: "tags" },
       { name: "images", label: "Captures / images", type: "images" },
       { name: "links", label: "Liens", type: "links" },
-      { name: "published", label: "Publié", type: "boolean" },
-    ],
-  },
-  {
-    key: "expertise", table: "expertise", label: "Expertise", singular: "Domaine",
-    listTitle: (r) => fr(r.title),
-    fields: [
-      { name: "title", label: "Domaine", type: "l10n", required: true, preview: "display" },
-      { name: "description", label: "Description", type: "l10n_long" },
-      { name: "skills", label: "Compétences", type: "tags" },
-      { name: "published", label: "Publié", type: "boolean" },
-    ],
-  },
-  {
-    key: "timeline", table: "timeline", label: "Parcours", singular: "Étape",
-    listTitle: (r) => fr(r.title), listSub: (r) => `${r.organization} · ${r.period ?? ""}`,
-    fields: [
-      { name: "kind", label: "Type", type: "select", options: [{ value: "work", label: "Expérience" }, { value: "education", label: "Formation" }] },
-      { name: "title", label: "Rôle / diplôme", type: "l10n", required: true },
-      { name: "organization", label: "Organisation", type: "text", required: true },
-      { name: "team", label: "Équipe / lieu", type: "l10n" },
-      { name: "period", label: "Période", type: "text", help: "ex. 2025 — 2026", preview: "kicker" },
-      { name: "description", label: "Description", type: "l10n_long" },
-      { name: "skills", label: "Compétences", type: "tags" },
-      { name: "published", label: "Publié", type: "boolean" },
+      { name: "is_current", label: "En ce moment — afficher dans le bandeau « Currently »", type: "boolean" },
+      { name: "published", label: "Visible sur le site", type: "boolean" },
     ],
   },
   {
@@ -104,96 +150,92 @@ export const ENTITIES: Entity[] = [
       { name: "years", label: "Années d'utilisation (optionnel)", type: "number", min: 0, max: 50 },
       { name: "usage", label: "Utilisation", type: "l10n" },
       { name: "context", label: "Contexte", type: "l10n" },
-      { name: "published", label: "Publié", type: "boolean" },
+      { name: "is_current", label: "En ce moment — afficher dans le bandeau « Currently »", type: "boolean" },
+      { name: "published", label: "Visible sur le site", type: "boolean" },
     ],
   },
   {
-    key: "books", table: "books", label: "Livres", singular: "Livre",
-    listTitle: (r) => String(r.title), listSub: (r) => String(r.author ?? ""),
+    key: "transition", table: "settings", label: "Transition Data → Life", singular: "Transition Data → Life", singleton: true,
+    listTitle: () => "Transition Data → Life",
     fields: [
-      { name: "title", label: "Titre", type: "text", required: true },
-      { name: "author", label: "Auteur", type: "text" },
-      { name: "cover_url", label: "Couverture", type: "image" },
-      { name: "category", label: "Catégorie", type: "l10n" },
-      { name: "status", label: "Statut", type: "select", options: [{ value: "reading", label: "En cours" }, { value: "read", label: "Lu" }, { value: "to_read", label: "À lire" }] },
-      { name: "rating", label: "Note (0–5)", type: "number", min: 0, max: 5 },
-      { name: "note", label: "Note personnelle (courte)", type: "l10n", preview: "quote" },
-      { name: "comment", label: "Commentaire", type: "l10n_long" },
-      { name: "read_date", label: "Date de lecture", type: "date" },
-      { name: "published", label: "Publié", type: "boolean" },
-    ],
-  },
-  {
-    key: "travels", table: "travels", label: "Voyages", singular: "Destination",
-    listTitle: (r) => String(r.place), listSub: (r) => String(r.country ?? ""),
-    fields: [
-      { name: "place", label: "Ville / lieu", type: "text", required: true },
-      { name: "country", label: "Pays", type: "text" },
-      { name: "lat", label: "Latitude", type: "number", min: -90, max: 90, help: "Clic droit sur Google Maps → copier les coordonnées" },
-      { name: "lng", label: "Longitude", type: "number", min: -180, max: 180 },
-      { name: "visited", label: "Quand", type: "text", help: "ex. Été 2024" },
-      { name: "cover_url", label: "Photo principale", type: "image" },
-      { name: "description", label: "Description", type: "l10n_long" },
-      { name: "anecdote", label: "Anecdote / souvenir", type: "l10n_long", preview: "quote" },
-      { name: "photos", label: "Autres photos", type: "images" },
-      { name: "published", label: "Publié", type: "boolean" },
-    ],
-  },
-  {
-    key: "music", table: "music", label: "Musique", singular: "Morceau",
-    listTitle: (r) => `${r.track} — ${r.artist}`, listSub: (r) => (r.is_current ? "▶ En écoute" : String(r.genre ?? "")),
-    fields: [
-      { name: "track", label: "Morceau", type: "text", required: true },
-      { name: "artist", label: "Artiste", type: "text", required: true },
-      { name: "genre", label: "Genre", type: "text" },
-      { name: "cover_url", label: "Pochette", type: "image" },
-      { name: "link", label: "Lien (Spotify, Apple Music…)", type: "url" },
-      { name: "is_current", label: "En écoute maintenant", type: "boolean" },
-      { name: "published", label: "Publié", type: "boolean" },
-    ],
-  },
-  {
-    key: "now", table: "now_items", label: "Now", singular: "Élément Now",
-    listTitle: (r) => `${fr(r.label)} — ${fr(r.value)}`,
-    fields: [
-      { name: "label", label: "Libellé", type: "l10n", required: true, preview: "kicker", help: "ex. Currently reading / Je lis" },
-      { name: "value", label: "Valeur", type: "l10n", required: true },
-      { name: "in_ticker", label: "Afficher dans le ticker", type: "boolean" },
-      { name: "published", label: "Publié", type: "boolean" },
+      { name: "quote", label: "La phrase qui traverse l'écran", type: "l10n", preview: "display" },
     ],
   },
   {
     key: "interests", table: "interests", label: "Centres d'intérêt", singular: "Centre d'intérêt",
     listTitle: (r) => fr(r.title),
     fields: [
-      { name: "title", label: "Titre", type: "l10n", required: true },
-      { name: "description", label: "Description", type: "l10n_long" },
-      { name: "image_url", label: "Image", type: "image" },
-      { name: "published", label: "Publié", type: "boolean" },
+      { name: "title", label: "Titre (ex. Football, Photographie, Cuisine)", type: "l10n", required: true, preview: "display" },
+      { name: "media", label: "Photos & vidéos", type: "media", help: "Images (compressées automatiquement) ou vidéos MP4/MOV jusqu'à 50 Mo." },
+      { name: "keywords", label: "Mots-clés (en mouvement)", type: "tags", help: "Quelques mots séparés par des virgules — ils défilent quand on ouvre l'élément." },
+      { name: "is_current", label: "En ce moment — afficher dans le bandeau « Currently »", type: "boolean" },
+      { name: "published", label: "Visible sur le site", type: "boolean" },
+    ],
+  },
+  {
+    key: "books", table: "books", label: "Livres", singular: "Livre",
+    listTitle: (r) => String(r.title), listSub: (r) => String(r.author ?? ""),
+    fields: [
+      { name: "title", label: "Titre", type: "text", required: true, preview: "display" },
+      { name: "author", label: "Auteur", type: "text", preview: "lede" },
+      { name: "cover_url", label: "Photo du livre", type: "image" },
+      { name: "keywords", label: "Mots-clés (en mouvement)", type: "tags", help: "Quelques mots séparés par des virgules — ils défilent quand on ouvre l'élément." },
+      { name: "is_current", label: "En ce moment — afficher dans le bandeau « Currently »", type: "boolean" },
+      { name: "published", label: "Visible sur le site", type: "boolean" },
+    ],
+  },
+  {
+    key: "travels", table: "travels", label: "Voyages & villes", singular: "Lieu",
+    listTitle: (r) => `${r.kind === "lived" ? "🏠 " : "✈︎ "}${countries.find((c) => c.code === r.country_code)?.fr ?? "—"}${r.city ? ` · ${r.city}` : ""}`,
+    listSub: (r) => (r.kind === "lived" ? "Ville où j'ai vécu" : "Voyage"),
+    fields: [
+      { name: "kind", label: "Type", type: "select", options: [{ value: "visited", label: "✈︎ Voyage" }, { value: "lived", label: "🏠 Ville où j'ai vécu" }] },
+      { name: "country_code", label: "Pays", type: "country", required: true, help: "Bordeaux sur la carte pour un voyage, olive pour un pays où tu as vécu." },
+      { name: "city", label: "Ville (indispensable pour une ville vécue, facultative pour un voyage)", type: "text", preview: "title" },
+      { name: "keywords", label: "Mots-clés (en mouvement)", type: "tags", help: "Quelques mots séparés par des virgules — ils défilent quand on ouvre l'élément." },
+      { name: "media", label: "Photos & vidéos", type: "media", help: "Images (compressées automatiquement) ou vidéos MP4/MOV jusqu'à 50 Mo." },
+      { name: "is_current", label: "En ce moment — afficher dans le bandeau « Currently »", type: "boolean" },
+      { name: "published", label: "Visible sur le site", type: "boolean" },
+    ],
+  },
+  {
+    key: "music", table: "music", label: "Musique", singular: "Morceau",
+    listTitle: (r) => `${r.track} — ${r.artist}`, listSub: (r) => (r.is_current ? "▶ En écoute" : ""),
+    fields: [
+      { name: "track", label: "Morceau", type: "text", required: true, preview: "display" },
+      { name: "artist", label: "Artiste", type: "text", required: true, preview: "lede" },
+      { name: "cover_url", label: "Pochette", type: "image" },
+      { name: "link", label: "Lien (Spotify, Apple Music…) — facultatif", type: "url" },
+      { name: "keywords", label: "Mots-clés (en mouvement)", type: "tags", help: "Quelques mots séparés par des virgules — ils défilent quand on ouvre l'élément." },
+      { name: "is_current", label: "En écoute maintenant (lecteur vinyle + bandeau)", type: "boolean" },
+      { name: "published", label: "Visible sur le site", type: "boolean" },
     ],
   },
   {
     key: "gallery", table: "gallery", label: "Galerie", singular: "Photo",
-    listTitle: (r) => fr(r.caption) || fr(r.alt) || "Photo", listSub: (r) => String(r.format),
+    listTitle: (r) => fr(r.caption) || "Photo",
     fields: [
       { name: "image_url", label: "Photo", type: "image", required: true },
-      { name: "alt", label: "Texte alternatif (accessibilité)", type: "l10n", required: true, preview: "none" },
-      { name: "caption", label: "Légende", type: "l10n", preview: "kicker" },
-      { name: "format", label: "Format", type: "select", options: ["portrait", "landscape", "wide", "square"].map((v) => ({ value: v, label: v })) },
-      { name: "published", label: "Publié", type: "boolean" },
+      { name: "caption", label: "Légende (facultative)", type: "l10n", preview: "kicker" },
+      { name: "published", label: "Visible sur le site", type: "boolean" },
     ],
   },
   {
-    key: "settings", table: "settings", label: "Réglages", singular: "Réglages", singleton: true,
-    listTitle: () => "Réglages",
+    key: "contact", table: "settings", label: "Contact LinkedIn", singular: "Contact LinkedIn", singleton: true,
+    listTitle: () => "Contact LinkedIn",
     fields: [
-      { name: "linkedin_url", label: "URL LinkedIn", type: "url" },
+      { name: "linkedin_url", label: "Lien de ton profil LinkedIn", type: "url" },
+      { name: "footer_note", label: "Petite phrase tout en bas du site", type: "l10n", preview: "quote" },
+    ],
+  },
+  {
+    key: "seo", table: "settings", label: "Google & partage", singular: "Google & partage", singleton: true,
+    listTitle: () => "Google & partage",
+    fields: [
+      { name: "seo_title", label: "Titre dans Google", type: "l10n", preview: "title" },
+      { name: "seo_description", label: "Description dans Google", type: "l10n_long", preview: "body" },
+      { name: "og_image_url", label: "Image quand on partage ton lien (1200×630)", type: "image" },
       { name: "default_locale", label: "Langue par défaut", type: "select", options: [{ value: "en", label: "English" }, { value: "fr", label: "Français" }] },
-      { name: "seo_title", label: "Titre SEO", type: "l10n", preview: "title" },
-      { name: "seo_description", label: "Description SEO", type: "l10n_long" },
-      { name: "og_image_url", label: "Image de partage (Open Graph, 1200×630)", type: "image" },
-      { name: "quote", label: "Grande citation (transition Data → Life)", type: "l10n", preview: "display" },
-      { name: "footer_note", label: "Petite phrase du footer", type: "l10n", preview: "quote" },
     ],
   },
 ];
@@ -225,6 +267,11 @@ function fieldSchema(f: Field): z.ZodType {
     case "boolean": return z.boolean();
     case "date": return z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional().or(z.literal("").transform(() => null));
     case "languages": return z.array(z.object({ name: l10n, level: z.string().max(10) })).max(15);
+    case "media": return z.array(z.object({ url: safeUrl, type: z.enum(["image", "video"]) })).max(30);
+    case "country": {
+      const codes = z.enum(countries.map((c) => c.code) as [string, ...string[]]);
+      return f.required ? codes : codes.nullable().optional();
+    }
   }
 }
 

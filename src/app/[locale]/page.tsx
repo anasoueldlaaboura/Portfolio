@@ -1,23 +1,28 @@
 import { notFound } from "next/navigation";
 import { Reveal, ScrollWords } from "@/components/motion/Reveal";
 import About from "@/components/sections/About";
+import Education from "@/components/sections/Education";
+import Experience from "@/components/sections/Experience";
 import Bookshelf from "@/components/sections/Bookshelf";
 import Connect from "@/components/sections/Connect";
 import Footer from "@/components/sections/Footer";
 import Gallery from "@/components/sections/Gallery";
 import Hero from "@/components/sections/Hero";
 import HumanTransition from "@/components/sections/HumanTransition";
-import Interests, { InterestsMobile } from "@/components/sections/Interests";
+import Interests from "@/components/sections/Interests";
+import Languages from "@/components/sections/Languages";
 import Music from "@/components/sections/Music";
-import Now from "@/components/sections/Now";
-import Places from "@/components/sections/Places";
+import WorldMap from "@/components/sections/WorldMap";
 import SelectedWork from "@/components/sections/SelectedWork";
 import Tools from "@/components/sections/Tools";
 import WhatIDo from "@/components/sections/WhatIDo";
 import Ticker from "@/components/site/Ticker";
 import { isLocale } from "@/i18n/config";
 import { getDict, getSiteData } from "@/lib/data";
+import { buildCurrently } from "@/lib/currently";
+import { languageCode } from "@/lib/languages";
 import { tr } from "@/lib/l10n";
+import { isOn, LIFE_SECTIONS, type SectionKey } from "@/lib/sections";
 
 export default async function Home({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -26,46 +31,56 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
   const d = await getSiteData();
   const { profile, settings } = d;
 
-  const ticker = d.now_items.filter((n) => n.in_ticker).map((n) => ({ label: tr(n.label, locale), value: tr(n.value, locale) }));
-  const interests = d.interests.map((i) => ({ id: i.id, title: tr(i.title, locale), description: tr(i.description, locale), image: i.image_url }));
+  const on = (k: SectionKey) => isOn(settings.sections, k);
+  const ticker = buildCurrently(d, locale, dict);
+  const interests = d.interests.map((i) => ({
+    id: i.id, title: tr(i.title, locale), keywords: i.keywords ?? [],
+    media: [...(i.media ?? []), ...(i.image_url && !(i.media ?? []).length ? [{ url: i.image_url, type: "image" as const }] : [])],
+  }));
+  const work = d.timeline.filter((t) => t.kind === "work");
+  const education = d.timeline.filter((t) => t.kind === "education");
 
+  // Chaque section peut être activée/désactivée dans /admin/sections (sauf le Hero).
   return (
     <>
       <main id="main">
-        {/* 1. HERO */}
+        {/* PRÉSENTATION */}
         <Hero name={profile.name} tagline={tr(profile.tagline, locale)} headline={tr(profile.headline, locale)}
           domain={tr(profile.domain, locale)} location={profile.location} portrait={profile.portrait_url}
-          portraitAlt={tr(profile.portrait_alt, locale)} labels={dict.hero} />
+          portraitAlt={tr(profile.portrait_alt, locale)} labels={dict.hero}
+          languages={on("languages") ? profile.languages.map(languageCode) : []} />
 
-        {/* 2. CURRENTLY — ticker */}
-        <div className="border-y border-ink/15 py-5"><Ticker items={ticker} /></div>
+        {on("ticker") && ticker.length > 0 && <div className="border-y border-ink/15 py-5"><Ticker items={ticker} /></div>}
 
-        {/* 3. INTRODUCTION */}
-        <section className="section container-x" aria-label="Introduction">
-          <Reveal className="kicker text-muted">{profile.full_name}</Reveal>
-          <ScrollWords text={tr(profile.intro, locale)} className="display display-m mt-8 max-w-6xl" />
-        </section>
+        {on("intro") && tr(profile.intro, locale) && (
+          <section className="section container-x" aria-label="Introduction">
+            <Reveal className="kicker text-muted">{profile.full_name}</Reveal>
+            <ScrollWords text={tr(profile.intro, locale)} className="display display-m mt-8 max-w-6xl" />
+          </section>
+        )}
 
-        {/* 4. PROFESSIONNEL : about → expertise → travaux → outils */}
-        <About profile={profile} timeline={d.timeline} locale={locale} dict={dict} />
-        <WhatIDo items={d.expertise} locale={locale} dict={dict} />
-        <SelectedWork projects={d.projects} locale={locale} dict={dict} />
-        <Tools tools={d.tools} locale={locale} dict={dict} />
+        {/* PROFESSIONNEL */}
+        {on("about") && <About profile={profile} locale={locale} dict={dict} />}
+        {on("languages") && <Languages languages={profile.languages} locale={locale} dict={dict} />}
+        {on("experience") && <Experience items={work} locale={locale} dict={dict} />}
+        {on("education") && <Education items={education} locale={locale} dict={dict} />}
+        {on("expertise") && <WhatIDo items={d.expertise} locale={locale} dict={dict} />}
+        {on("work") && <SelectedWork projects={d.projects} locale={locale} dict={dict} />}
+        {on("tools") && <Tools tools={d.tools} locale={locale} dict={dict} />}
 
-        {/* 5. PIVOT : DATA → LIFE */}
-        <HumanTransition quote={tr(settings.quote, locale)} words={dict.human.reveal} kicker={dict.human.kicker} />
+        {/* LA VIE */}
+        {LIFE_SECTIONS.some(on) && (
+          <div id="life">
+            {on("transition") && <HumanTransition quote={tr(settings.quote, locale)} words={dict.human.reveal} kicker={dict.human.kicker} />}
+            {on("interests") && <Interests items={interests} labels={{ title: dict.interests.title, open: dict.cursor.open, close: dict.books.close }} />}
+            {on("books") && <Bookshelf books={d.books} dict={dict} />}
+            {on("travel") && <WorldMap travels={d.travels} locale={locale} dict={dict} />}
+            {on("music") && <Music tracks={d.music} dict={dict} />}
+            {on("gallery") && <Gallery items={d.gallery} locale={locale} dict={dict} />}
+          </div>
+        )}
 
-        {/* 6. LA VIE */}
-        <Interests items={interests} />
-        <InterestsMobile items={interests} />
-        <Bookshelf books={d.books} locale={locale} dict={dict} />
-        <Places travels={d.travels} locale={locale} dict={dict} />
-        <Music tracks={d.music} dict={dict} />
-        <Gallery items={d.gallery} locale={locale} dict={dict} />
-
-        {/* 7. NOW + CONTACT */}
-        <Now items={d.now_items} locale={locale} dict={dict} />
-        <Connect linkedin={settings.linkedin_url} labels={{ ...dict.connect, open: dict.cursor.open }} />
+        {on("connect") && <Connect linkedin={settings.linkedin_url} labels={{ ...dict.connect, open: dict.cursor.open }} />}
       </main>
       <Footer name={profile.name} tagline={tr(profile.tagline, locale)} note={tr(settings.footer_note, locale)}
         linkedin={settings.linkedin_url} locale={locale} rights={dict.footer.rights} />

@@ -13,13 +13,13 @@ export default async function EditPage({ params }: { params: Promise<{ entity: s
   let initial: Record<string, unknown> = { published: true };
   if (id !== "new") {
     const { data } = await admin.supabase.from(entity.table).select("*").eq("id", id).maybeSingle();
-    if (!data) notFound();
+    if (!data || (entity.filter && data[entity.filter.column] !== entity.filter.value)) notFound();
     initial = data;
   }
   return (
     <>
-      <Link href={`/admin/${entity.key}`} className="text-sm text-muted hover:underline">← {entity.label}</Link>
-      <h1 className="serif mt-2 text-4xl">{id === "new" ? `Nouveau — ${entity.singular}` : entity.listTitle(initial)}</h1>
+      <Link href={`/admin/${entity.key}`} className="kicker ulink text-muted">← {entity.label}</Link>
+      <h1 className="display mt-4 text-5xl">{id === "new" ? `Ajouter — ${entity.singular.toLowerCase()}` : entity.listTitle(initial)}</h1>
       <EntityForm entityKey={entity.key} id={id === "new" ? null : id} initial={initial} />
     </>
   );

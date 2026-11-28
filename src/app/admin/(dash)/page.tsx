@@ -1,36 +1,29 @@
-import Link from "next/link";
-import { ENTITIES } from "@/lib/admin/schema";
+import AdminMenu from "@/components/admin/AdminMenu";
+import { MENU } from "@/lib/admin/menu";
+import { getEntity } from "@/lib/admin/schema";
 import { getAdmin } from "@/lib/supabase/server";
 
-export default async function Dashboard() {
+export default async function Dashboard({ searchParams }: { searchParams: Promise<{ saved?: string }> }) {
+  const { saved } = await searchParams;
   const admin = await getAdmin();
-  const counts = await Promise.all(
-    ENTITIES.map(async (e) => {
-      if (e.singleton || !admin) return null;
-      const { count } = await admin.supabase.from(e.table).select("*", { count: "exact", head: true });
-      return count ?? 0;
-    }),
-  );
+  const db = admin!.supabase;
+
+  // Nombre d'éléments par section (pour les listes)
+  const counts: Record<string, number> = {};
+  await Promise.all(MENU.flatMap((g) => g.items).map(async (item) => {
+    const e = getEntity(item.entity);
+    if (!e || e.singleton) return;
+    let q = db.from(e.table).select("*", { count: "exact", head: true });
+    if (e.filter) q = q.eq(e.filter.column, e.filter.value);
+    counts[item.entity] = (await q).count ?? 0;
+  }));
+  const { data: settings } = await db.from("settings").select("*").eq("id", 1).single();
+
   return (
-    <div>
-      <h1 className="serif text-5xl">Bonjour Anas.</h1>
-      <p className="mt-2 text-muted">Que veux-tu mettre à jour aujourd&apos;hui ?</p>
-      <ul className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {ENTITIES.map((e, i) => (
-          <li key={e.key}>
-            <Link href={`/admin/${e.key}`} className="flex items-baseline justify-between rounded-lg border border-[#e3ddd3] bg-white p-5 transition hover:border-bordeaux">
-              <span className="font-semibold">{e.label}</span>
-              <span className="text-sm text-muted">{e.singleton ? "Modifier" : `${counts[i]} élément${counts[i] === 1 ? "" : "s"}`}</span>
-            </Link>
-          </li>
-        ))}
-        <li>
-          <Link href="/admin/texts" className="flex items-baseline justify-between rounded-lg border border-[#e3ddd3] bg-white p-5 transition hover:border-bordeaux">
-            <span className="font-semibold">Textes du site</span>
-            <span className="text-sm text-muted">Titres, boutons</span>
-          </Link>
-        </li>
-      </ul>
-    </div>
+    <>
+      <h1 className="display text-6xl">Bonjour Anas<span className="text-bordeaux">.</span></h1>
+      <p className="mt-3 text-muted">Ton site, section par section, dans le même ordre que le portfolio. Clique sur une section pour la modifier.</p>
+      <AdminMenu menu={MENU} counts={counts} sections={(settings?.sections ?? {}) as Record<string, boolean>} saved={saved} />
+    </>
   );
 }

@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import Keywords from "@/components/life/Keywords";
 import type { Entity, Field, PreviewStyle } from "@/lib/admin/schema";
 
 type L = { fr?: string; en?: string };
@@ -45,6 +46,20 @@ export default function LivePreview({ entity, values }: { entity: Entity; values
               </div>
             );
           }
+          if (f.type === "media" && Array.isArray(v) && v.length) {
+            const items = v as { url: string; type: string }[];
+            return (
+              <div key={f.name} className="grid grid-cols-2 gap-2">
+                {items.map((m, i) => m.type === "video"
+                  ? <video key={m.url} src={m.url} muted loop autoPlay playsInline className={`${i === 0 ? "col-span-2 aspect-[16/10]" : "aspect-square"} w-full object-cover`} />
+                  // eslint-disable-next-line @next/next/no-img-element
+                  : <img key={m.url} src={m.url} alt="" className={`${i === 0 ? "col-span-2 aspect-[16/10]" : "aspect-square"} w-full object-cover`} />)}
+              </div>
+            );
+          }
+          if (f.name === "keywords" && Array.isArray(v) && v.length) {
+            return <Keywords key={f.name} words={v as string[]} className="border-y border-ink/15 py-3" />;
+          }
           if (f.type === "tags" && Array.isArray(v) && v.length) {
             return (
               <ul key={f.name} className="flex flex-wrap gap-2">
@@ -54,9 +69,12 @@ export default function LivePreview({ entity, values }: { entity: Entity; values
           }
           if (f.type === "languages" && Array.isArray(v) && v.length) {
             return (
-              <ul key={f.name} className="grid grid-cols-2 gap-x-4">
-                {(v as { name: L; level: string }[]).map((l, i) => (
-                  <li key={i} className="flex justify-between border-b border-ink/10 py-1"><span className="serif text-xl">{text(l.name)}</span><span className="kicker text-bordeaux">{l.level}</span></li>
+              <ul key={f.name} className="grid grid-cols-2 gap-x-6">
+                {(v as { name: L; level: string; hello?: string }[]).map((l, i) => (
+                  <li key={i} className="border-b border-ink/10 py-2">
+                    <span className="serif block text-3xl italic">{l.hello || text(l.name)}</span>
+                    <span className="flex justify-between"><span className="serif text-lg">{text(l.name)}</span><span className="kicker text-bordeaux">{l.level}</span></span>
+                  </li>
                 ))}
               </ul>
             );

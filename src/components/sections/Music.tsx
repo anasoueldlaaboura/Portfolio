@@ -1,13 +1,15 @@
+import Keywords from "@/components/life/Keywords";
 import Media from "@/components/site/Media";
 import { Reveal, RevealWords } from "@/components/motion/Reveal";
 import type { Dictionary } from "@/i18n/dictionaries";
 import type { Track } from "@/lib/types";
 
 export default function Music({ tracks, dict }: { tracks: Track[]; dict: Dictionary }) {
+  if (!tracks.length) return null;
   const current = tracks.find((t) => t.is_current) ?? tracks[0];
   const rotation = tracks.filter((t) => t !== current);
   return (
-    <section className="section bg-chocolate text-ivory" aria-labelledby="music-title">
+    <section id="music" className="section bg-chocolate text-ivory" aria-labelledby="music-title">
       <div className="container-x grid items-center gap-14 md:grid-cols-12">
         <div className="relative mx-auto aspect-square w-full max-w-md md:col-span-6">
           {/* Pochette + vinyle qui sort */}
@@ -26,6 +28,7 @@ export default function Music({ tracks, dict }: { tracks: Track[]; dict: Diction
             <>
               <RevealWords id="music-title" as="h2" text={current.track} className="display display-l mt-4" />
               <p className="serif mt-3 text-2xl italic">{current.artist}{current.genre && <span className="kicker ml-4 not-italic text-brass">{current.genre}</span>}</p>
+              <Keywords words={current.keywords} tone="ivory" className="mt-6" />
               {/* Barre de lecture décorative */}
               <div className="mt-8 h-px w-full bg-ivory/20"><div className="h-px w-1/3 bg-brass" /></div>
               {current.link && <a href={current.link} target="_blank" rel="noopener noreferrer" className="kicker ulink mt-6 inline-block">{dict.music.listen} ↗</a>}

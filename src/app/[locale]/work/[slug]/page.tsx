@@ -7,6 +7,7 @@ import Media from "@/components/site/Media";
 import { isLocale, locales } from "@/i18n/config";
 import { getDict, getProject, getSiteData } from "@/lib/data";
 import { tr } from "@/lib/l10n";
+import { isOn } from "@/lib/sections";
 
 export const revalidate = 60;
 export const dynamicParams = true;
@@ -33,7 +34,7 @@ export default async function CaseStudy({ params }: { params: Promise<{ locale: 
   const { locale, slug } = await params;
   if (!isLocale(locale)) notFound();
   const r = await getProject(slug);
-  if (!r) notFound();
+  if (!r || !isOn(r.data.settings.sections, "work")) notFound();
   const { project: p, next, index, data } = r;
   const dict = await getDict(locale);
   const cs = dict.caseStudy;

@@ -43,8 +43,9 @@ export async function saveEntity(key: string, id: string | null, payload: unknow
     refresh();
     return { ok: true, id };
   }
+  const extra = entity.filter ? { [entity.filter.column]: entity.filter.value } : {};
   const { data: last } = await db.from(entity.table).select("sort").order("sort", { ascending: false }).limit(1).maybeSingle();
-  const { data: row, error } = await db.from(entity.table).insert({ ...data, sort: (last?.sort ?? -1) + 1 }).select("id").single();
+  const { data: row, error } = await db.from(entity.table).insert({ ...data, ...extra, sort: (last?.sort ?? -1) + 1 }).select("id").single();
   if (error) return { ok: false, error: error.message.includes("duplicate") ? "Ce slug existe déjà." : error.message };
   refresh();
   return { ok: true, id: row.id };
@@ -62,13 +63,17 @@ export async function deleteEntity(key: string, id: string): Promise<Result> {
   return { ok: true };
 }
 
-export async function togglePublished(key: string, id: string, published: boolean): Promise<Result> {
+/** Bascule rapide depuis la liste : "published" ou "is_current". */
+export async function toggleFlag(key: string, id: string, field: "published" | "is_current", value: boolean): Promise<Result> {
   const entity = getEntity(key);
-  if (!entity || entity.singleton) return { ok: false, error: "Action impossible" };
+  if (!entity || entity.singleton || !["published", "is_current"].includes(field) || !entity.fields.some((f) => f.name === field))
+    return { ok: false, error: "Action impossible" };
   try {
     const db = await requireAdmin();
-    const { error } = await db.from(entity.table).update({ published }).eq("id", id);
-    if (error) return { ok: false, error: error.message };
+    // Musique : un seul morceau « en écoute » à la fois (lecteur vinyle)
+    if (entity.table === "music" && field === "is_current" && value) await db.from("music").update({ is_current: false }).neq("id", id);
+    const { error } = await db.from(entity.table).update({ [field]: Boolean(value) }).eq("id", id);
+    if (error) return { ok: false, error: error.message.includes("is_current") ? "Colonne manquante : exécute supabase/migrations/003_currently_map.sql" : error.message };
   } catch { return { ok: false, error: "Accès refusé" }; }
   refresh();
   return { ok: true };
@@ -116,6 +121,18 @@ export async function saveUiTexts(entries: Record<string, { fr?: string; en?: st
     const { error } = await db.from("ui_texts").delete().in("key", resets);
     if (error) return { ok: false, error: error.message };
   }
+  refresh();
+  return { ok: true };
+}
+
+/** Active / désactive les sections du site. */
+export async function saveSections(map: Record<string, boolean>): Promise<Result> {
+  let db;
+  try { db = await requireAdmin(); } catch { return { ok: false, error: "Session expirée ou accès refusé." }; }
+  const { SECTIONS } = await import("@/lib/sections");
+  const clean = Object.fromEntries(SECTIONS.map((s) => [s.key, map?.[s.key] !== false]));
+  const { error } = await db.from("settings").update({ sections: clean }).eq("id", 1);
+  if (error) return { ok: false, error: error.message.includes("sections") ? "Colonne « sections » absente : exécute supabase/migrations/002_sections.sql" : error.message };
   refresh();
   return { ok: true };
 }
