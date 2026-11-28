@@ -1,0 +1,141 @@
+@import "tailwindcss";
+
+/* ===================================================================
+   ANAS — Design tokens
+   Ivoire / charbon / bordeaux / chocolat / olive, touche laiton.
+   =================================================================== */
+@theme {
+  --color-ivory: #f4eee3;
+  --color-paper: #ebe2d2;
+  --color-sand: #d9ccb6;
+  --color-ink: #1d1a17;
+  --color-charcoal: #2c2723;
+  --color-muted: #6b6159;
+  --color-bordeaux: #6d1c28;
+  --color-bordeaux-deep: #4e121b;
+  --color-chocolate: #4a2e22;
+  --color-olive: #5b6142;
+  --color-brass: #a98c5b;
+
+  --font-serif: "Cormorant Garamond", "Times New Roman", serif;
+  --font-sans: "Manrope Variable", "Helvetica Neue", Arial, sans-serif;
+
+  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:root {
+  --gutter: clamp(1.25rem, 4vw, 3.5rem);
+  --nav-h: 4.5rem;
+  color-scheme: light;
+}
+
+html { background: var(--color-ivory); color: var(--color-ink); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+body { font-family: var(--font-sans); font-size: 1rem; line-height: 1.6; overflow-x: clip; }
+::selection { background: var(--color-bordeaux); color: var(--color-ivory); }
+
+/* Grain papier, très léger, sans coût d'animation */
+body::before {
+  content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 60; opacity: 0.06; mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+:focus-visible { outline: 2px solid var(--color-bordeaux); outline-offset: 4px; border-radius: 2px; }
+
+.skip-link { position: absolute; left: 1rem; top: -4rem; z-index: 100; background: var(--color-ink); color: var(--color-ivory); padding: .75rem 1rem; }
+.skip-link:focus { top: 1rem; }
+
+@layer components {
+/* ---------- Typographie éditoriale ---------- */
+.serif { font-family: var(--font-serif); }
+.display { font-family: var(--font-serif); font-weight: 400; line-height: .86; letter-spacing: -0.02em; font-variant-numeric: lining-nums; }
+.display-xxl { font-size: clamp(5.5rem, 23vw, 26rem); }
+.display-xl { font-size: clamp(3.5rem, 11vw, 11rem); }
+.display-l { font-size: clamp(2.75rem, 7vw, 7rem); }
+.display-m { font-size: clamp(2.1rem, 4.5vw, 4.25rem); line-height: .95; }
+.kicker { font-family: var(--font-sans); font-size: .72rem; letter-spacing: .22em; text-transform: uppercase; font-weight: 600; }
+.lede { font-family: var(--font-serif); font-size: clamp(1.5rem, 2.6vw, 2.4rem); line-height: 1.2; font-weight: 400; }
+.italic-accent { font-style: italic; color: var(--color-bordeaux); }
+.rule { height: 1px; background: color-mix(in oklab, var(--color-ink) 18%, transparent); }
+.ghost-word {
+  position: absolute; pointer-events: none; user-select: none; white-space: nowrap; font-family: var(--font-serif);
+  font-size: clamp(8rem, 30vw, 32rem); line-height: .8; color: transparent;
+  -webkit-text-stroke: 1px color-mix(in oklab, var(--color-chocolate) 22%, transparent);
+}
+
+.container-x { padding-inline: var(--gutter); }
+.section { position: relative; padding-block: clamp(6rem, 14vw, 12rem); }
+
+/* ---------- Liens soulignés animés ---------- */
+.ulink { background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size .5s var(--ease-editorial); }
+.ulink:hover, .ulink:focus-visible { background-size: 100% 1px; }
+
+/* ---------- Ticker ---------- */
+.ticker { overflow: hidden; white-space: nowrap; mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+.ticker-track { display: inline-flex; gap: 3rem; animation: ticker 40s linear infinite; will-change: transform; }
+.ticker:hover .ticker-track { animation-play-state: paused; }
+@keyframes ticker { to { transform: translateX(-50%); } }
+
+/* ---------- Curseur ---------- */
+.cursor-dot, .cursor-ring { position: fixed; left: 0; top: 0; pointer-events: none; z-index: 90; border-radius: 999px; will-change: transform; }
+.cursor-dot { width: 6px; height: 6px; margin: -3px 0 0 -3px; background: var(--color-bordeaux); }
+.cursor-ring {
+  width: 38px; height: 38px; margin: -19px 0 0 -19px; border: 1px solid color-mix(in oklab, var(--color-ink) 45%, transparent);
+  display: grid; place-items: center; transition: width .35s var(--ease-editorial), height .35s var(--ease-editorial), margin .35s var(--ease-editorial), background-color .35s, border-color .35s;
+}
+.cursor-ring[data-state="link"] { width: 56px; height: 56px; margin: -28px 0 0 -28px; border-color: var(--color-bordeaux); }
+.cursor-ring[data-state="label"] { width: 88px; height: 88px; margin: -44px 0 0 -44px; background: var(--color-bordeaux); border-color: var(--color-bordeaux); }
+.cursor-ring span { font-size: .62rem; letter-spacing: .2em; text-transform: uppercase; font-weight: 700; color: var(--color-ivory); opacity: 0; transition: opacity .2s; }
+.cursor-ring[data-state="label"] span { opacity: 1; }
+@media (hover: none), (pointer: coarse) { .cursor-dot, .cursor-ring { display: none; } }
+html.has-cursor, html.has-cursor a, html.has-cursor button { cursor: none; }
+html.has-cursor input, html.has-cursor textarea { cursor: text; }
+
+/* ---------- Image : cadre éditorial ---------- */
+.frame { position: relative; overflow: hidden; background: var(--color-paper); }
+.frame img { transition: transform 1.2s var(--ease-editorial), filter .8s; }
+.frame-hover:hover img { transform: scale(1.04); }
+.duotone img { filter: grayscale(1) sepia(.25) contrast(1.05); }
+.duotone:hover img { filter: none; }
+.placeholder-frame {
+  display: grid; place-items: center; text-align: center; color: var(--color-muted);
+  background:
+    repeating-linear-gradient(135deg, transparent 0 14px, color-mix(in oklab, var(--color-chocolate) 7%, transparent) 14px 15px),
+    var(--color-paper);
+}
+
+/* ---------- Bibliothèque ---------- */
+.spine { writing-mode: vertical-rl; transform: rotate(180deg); }
+
+/* ---------- Vinyle ---------- */
+.vinyl { border-radius: 999px; background: radial-gradient(circle, var(--color-bordeaux) 0 17%, #120f0d 17.5% 19%, #1b1714 19.5% 100%); }
+.vinyl::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: repeating-radial-gradient(circle, transparent 0 2px, rgba(255,255,255,.035) 2px 3px); }
+.spin { animation: spin 7s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+}
+
+/* ---------- Mouvement réduit ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
+  .ticker-track { animation: none; }
+}
+
+/* ===================================================================
+   Admin : sobre, efficace
+   =================================================================== */
+.admin { font-family: var(--font-sans); background: #f7f5f1; color: var(--color-ink); min-height: 100vh; }
+.admin body::before { display: none; }
+@layer components {
+.admin-input { width: 100%; border: 1px solid #d8d2c8; background: #fff; border-radius: 6px; padding: .55rem .7rem; font-size: .92rem; }
+.admin-input:focus { outline: 2px solid var(--color-bordeaux); outline-offset: 0; border-color: transparent; }
+.admin-btn { display: inline-flex; align-items: center; gap: .4rem; border-radius: 6px; padding: .5rem .9rem; font-size: .85rem; font-weight: 600; background: var(--color-ink); color: #fff; }
+.admin-btn:hover { background: var(--color-bordeaux); }
+.admin-btn:disabled { opacity: .5; }
+.admin-btn-ghost { background: transparent; color: var(--color-ink); border: 1px solid #d8d2c8; }
+.admin-btn-ghost:hover { background: #efebe4; color: var(--color-ink); }
+.admin-btn-danger { background: transparent; color: #a3241f; border: 1px solid #e5c3c0; }
+.admin-btn-danger:hover { background: #a3241f; color: #fff; }
+.admin-label { display: block; font-size: .75rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: #6b6159; margin-bottom: .35rem; }
+}
