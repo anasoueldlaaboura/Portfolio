@@ -5,8 +5,9 @@ import { tr } from "@/lib/l10n";
 import type { TimelineItem } from "@/lib/types";
 
 /** Expériences professionnelles : grandes lignes éditoriales, une par poste. */
-export default function Experience({ items, locale, dict }: { items: TimelineItem[]; locale: Locale; dict: Dictionary }) {
-  if (!items.length) return null;
+export default function Experience({ items, earlier = [], locale, dict }: { items: TimelineItem[]; earlier?: TimelineItem[]; locale: Locale; dict: Dictionary }) {
+  if (!items.length && !earlier.length) return null;
+  const roles = earlier.map((t) => ({ role: tr(t.title, locale), org: t.organization })).filter((r) => r.role);
   return (
     <section id="experience" className="section container-x relative overflow-hidden" aria-labelledby="experience-title">
       <span className="ghost-word -right-[6vw] top-6" aria-hidden>Work</span>
@@ -36,6 +37,24 @@ export default function Experience({ items, locale, dict }: { items: TimelineIte
           </li>
         ))}
       </ol>
+
+      {/* Expériences passées : en mouvement, compactes */}
+      {roles.length > 0 && (
+        <Reveal className="mt-4 border-y border-ink/15 py-6">
+          <p className="kicker text-bordeaux">{dict.experience.earlier}</p>
+          <div className="ticker mt-4" aria-label={roles.map((r) => `${r.role} — ${r.org}`).join(", ")}>
+            <div className="ticker-track" style={{ animationDuration: `${Math.max(30, roles.length * 7)}s` }} aria-hidden>
+              {[...roles, ...roles, ...roles, ...roles].map((r, i) => (
+                <span key={i} className="inline-flex items-baseline gap-3">
+                  <span className="serif text-2xl italic md:text-3xl">{r.role}</span>
+                  <span className="kicker text-muted">{r.org}</span>
+                  <span className="text-brass">✦</span>
+                </span>
+              ))}
+            </div>
+          </div>
+        </Reveal>
+      )}
     </section>
   );
 }

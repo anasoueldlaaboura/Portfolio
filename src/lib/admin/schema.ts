@@ -41,6 +41,9 @@ export const ENTITIES: Entity[] = [
       { name: "portrait_url", label: "Portrait", type: "image" },
       { name: "domain", label: "Domaines (en haut à gauche)", type: "l10n", preview: "kicker" },
       { name: "location", label: "Ville (en bas à gauche)", type: "text", preview: "kicker" },
+      { name: "facts", label: "Infos pratiques (à côté de la ville)", type: "l10n_long", preview: "kicker", help: "Une info par ligne — ex. Permis B, Nationalité italienne." },
+      { name: "email", label: "Email (cliquable, protégé des robots)", type: "text", preview: "kicker" },
+      { name: "phone", label: "Téléphone (cliquable, protégé des robots)", type: "text", preview: "kicker" },
       { name: "full_name", label: "Nom complet (Google, partage LinkedIn)", type: "text" },
     ],
   },
@@ -92,15 +95,28 @@ export const ENTITIES: Entity[] = [
     ],
   },
   {
+    key: "earlier", table: "timeline", label: "Expériences passées", singular: "Expérience passée",
+    filter: { column: "kind", value: "side" },
+    listTitle: (r) => `${fr(r.title)} — ${r.organization}`,
+    fields: [
+      { name: "title", label: "Poste", type: "l10n", required: true, preview: "display" },
+      { name: "organization", label: "Entreprise", type: "text", required: true, preview: "kicker" },
+      { name: "published", label: "Visible sur le site", type: "boolean" },
+    ],
+  },
+  {
     key: "education", table: "timeline", label: "Formation", singular: "Formation",
     filter: { column: "kind", value: "education" },
     listTitle: (r) => fr(r.title), listSub: (r) => `${r.organization} · ${r.period ?? ""}`,
     fields: [
       { name: "title", label: "Diplôme", type: "l10n", required: true, preview: "title" },
       { name: "organization", label: "École / université", type: "text", required: true },
+      { name: "logo_url", label: "Logo de l'établissement (PNG ou WebP à fond transparent, idéalement)", type: "image" },
       { name: "team", label: "Ville", type: "l10n", preview: "kicker" },
       { name: "period", label: "Période", type: "text", help: "ex. 2025 — 2027", preview: "kicker" },
       { name: "description", label: "Cours principaux", type: "l10n_long" },
+      { name: "highlight", label: "Diplôme phare — grande carte mise en avant", type: "boolean" },
+      { name: "badge", label: "Badge du diplôme phare (ex. classement)", type: "l10n", preview: "quote" },
       { name: "is_current", label: "En ce moment — afficher dans le bandeau « Currently »", type: "boolean" },
       { name: "published", label: "Visible sur le site", type: "boolean" },
     ],
@@ -185,29 +201,30 @@ export const ENTITIES: Entity[] = [
     ],
   },
   {
-    key: "travels", table: "travels", label: "Voyages & villes", singular: "Lieu",
-    listTitle: (r) => `${r.kind === "lived" ? "🏠 " : "✈︎ "}${countries.find((c) => c.code === r.country_code)?.fr ?? "—"}${r.city ? ` · ${r.city}` : ""}`,
-    listSub: (r) => (r.kind === "lived" ? "Ville où j'ai vécu" : "Voyage"),
+    key: "travels", table: "travels", label: "Voyages", singular: "Voyage",
+    listTitle: (r) => `${r.city || countries.find((c) => c.code === r.country_code)?.fr || "—"}${r.year ? ` · ${r.year}` : ""}`,
+    listSub: (r) => countries.find((c) => c.code === r.country_code)?.fr ?? "",
     fields: [
-      { name: "kind", label: "Type", type: "select", options: [{ value: "visited", label: "✈︎ Voyage" }, { value: "lived", label: "🏠 Ville où j'ai vécu" }] },
-      { name: "country_code", label: "Pays", type: "country", required: true, help: "Bordeaux sur la carte pour un voyage, olive pour un pays où tu as vécu." },
-      { name: "city", label: "Ville (indispensable pour une ville vécue, facultative pour un voyage)", type: "text", preview: "title" },
-      { name: "keywords", label: "Mots-clés (en mouvement)", type: "tags", help: "Quelques mots séparés par des virgules — ils défilent quand on ouvre l'élément." },
-      { name: "media", label: "Photos & vidéos", type: "media", help: "Images (compressées automatiquement) ou vidéos MP4/MOV jusqu'à 50 Mo." },
+      { name: "country_code", label: "Pays", type: "country", required: true },
+      { name: "city", label: "Ville (écrite sur la carte postale)", type: "text", preview: "display" },
+      { name: "year", label: "Année", type: "text", preview: "kicker", help: "ex. 2024" },
+      { name: "media", label: "Photo ou vidéo (verticale, 3 s pour une vidéo)", type: "media", help: "La première sert de recto à la carte postale. Tu peux en ajouter d'autres, visibles quand la carte est ouverte." },
+      { name: "keywords", label: "Mots-clés (au dos de la carte + en mouvement)", type: "tags", help: "Quelques mots séparés par des virgules." },
       { name: "is_current", label: "En ce moment — afficher dans le bandeau « Currently »", type: "boolean" },
       { name: "published", label: "Visible sur le site", type: "boolean" },
     ],
   },
   {
-    key: "music", table: "music", label: "Musique", singular: "Morceau",
-    listTitle: (r) => `${r.track} — ${r.artist}`, listSub: (r) => (r.is_current ? "▶ En écoute" : ""),
+    key: "music", table: "music", label: "Vinyles", singular: "Vinyle",
+    listTitle: (r) => `${r.track} — ${r.artist}`, listSub: (r) => (r.is_current ? "● Sur la platine" : ""),
     fields: [
-      { name: "track", label: "Morceau", type: "text", required: true, preview: "display" },
+      { name: "track", label: "Album", type: "text", required: true, preview: "display" },
       { name: "artist", label: "Artiste", type: "text", required: true, preview: "lede" },
-      { name: "cover_url", label: "Pochette", type: "image" },
-      { name: "link", label: "Lien (Spotify, Apple Music…) — facultatif", type: "url" },
-      { name: "keywords", label: "Mots-clés (en mouvement)", type: "tags", help: "Quelques mots séparés par des virgules — ils défilent quand on ouvre l'élément." },
-      { name: "is_current", label: "En écoute maintenant (lecteur vinyle + bandeau)", type: "boolean" },
+      { name: "cover_url", label: "Photo de la pochette (carrée idéalement)", type: "image" },
+      { name: "genre", label: "Genre — facultatif (ex. R&B)", type: "text", preview: "kicker" },
+      { name: "link", label: "Lien pour l'écouter — facultatif", type: "url" },
+      { name: "keywords", label: "Mots-clés (en mouvement)", type: "tags", help: "Quelques mots séparés par des virgules — ils défilent quand on ouvre le vinyle." },
+      { name: "is_current", label: "Sur la platine en ce moment (badge + bandeau Currently)", type: "boolean" },
       { name: "published", label: "Visible sur le site", type: "boolean" },
     ],
   },
@@ -244,7 +261,7 @@ export const getEntity = (key: string) => ENTITIES.find((e) => e.key === key);
 
 // ---------- Validation serveur générée depuis la config ----------
 const l10n = z.object({ fr: z.string().max(20000).optional(), en: z.string().max(20000).optional() });
-const safeUrl = z.string().max(2000).refine((v) => v === "" || /^https?:\/\//i.test(v), "URL http(s) requise");
+const safeUrl = z.string().max(2000).refine((v) => v === "" || /^https?:\/\//i.test(v) || /^\/(?!\/)/.test(v), "URL http(s) requise");
 const img = z.object({ url: safeUrl, alt: l10n.optional() });
 
 function fieldSchema(f: Field): z.ZodType {
@@ -266,7 +283,7 @@ function fieldSchema(f: Field): z.ZodType {
     case "select": return z.enum((f.options ?? []).map((o) => o.value) as [string, ...string[]]);
     case "boolean": return z.boolean();
     case "date": return z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional().or(z.literal("").transform(() => null));
-    case "languages": return z.array(z.object({ name: l10n, level: z.string().max(10) })).max(15);
+    case "languages": return z.array(z.object({ name: l10n, level: z.string().max(20), hello: z.string().max(40).optional() })).max(15);
     case "media": return z.array(z.object({ url: safeUrl, type: z.enum(["image", "video"]) })).max(30);
     case "country": {
       const codes = z.enum(countries.map((c) => c.code) as [string, ...string[]]);

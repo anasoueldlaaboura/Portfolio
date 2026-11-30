@@ -47,6 +47,9 @@ create table if not exists public.profile (
   about jsonb not null default '{}',        -- texte long "The person behind the data"
   looking_for jsonb not null default '{}',  -- ce que je cherche
   location text,
+  email text,                               -- affiché en bas du hero (protégé des robots)
+  phone text,
+  facts jsonb not null default '{}',        -- infos pratiques, une par ligne (FR/EN)
   domain jsonb not null default '{}',
   portrait_url text,
   portrait_alt jsonb not null default '{}',
@@ -72,7 +75,7 @@ create table if not exists public.settings (
 -- ---------------------------------------------------------------------
 create table if not exists public.timeline (
   id uuid primary key default gen_random_uuid(),
-  kind text not null default 'work' check (kind in ('work','education')),
+  kind text not null default 'work' check (kind in ('work','education','side')), -- side = expériences passées
   title jsonb not null default '{}',        -- rôle ou diplôme
   organization text not null default '',
   team jsonb not null default '{}',
@@ -80,6 +83,9 @@ create table if not exists public.timeline (
   description jsonb not null default '{}',
   skills text[] not null default '{}',
   is_current boolean not null default false, -- « En ce moment » → bandeau Currently
+  highlight boolean not null default false, -- diplôme mis en avant
+  badge jsonb not null default '{}',        -- ex. classement de l'université
+  logo_url text,                            -- logo de l'établissement
   sort int not null default 0,
   published boolean not null default true,
   created_at timestamptz not null default now(),
@@ -147,6 +153,7 @@ create table if not exists public.travels (
   id uuid primary key default gen_random_uuid(),
   kind text not null default 'visited' check (kind in ('visited','lived')), -- voyage ou ville vécue
   city text,
+  year text,                                -- année du voyage (carte postale)
   place text default '',
   country text not null default '',
   country_code text,                        -- ISO numérique (carte du monde)

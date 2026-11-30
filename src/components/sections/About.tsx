@@ -1,5 +1,4 @@
 import { Reveal, RevealWords, Parallax } from "@/components/motion/Reveal";
-import Media from "@/components/site/Media";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { tr } from "@/lib/l10n";
@@ -35,11 +34,6 @@ export default function About({ profile, locale, dict }: { profile: Profile; loc
         </div>
       </div>
 
-      {profile.portrait_url && (
-        <Parallax amount={60} className="pointer-events-none absolute -right-10 bottom-40 hidden w-56 rotate-3 opacity-90 lg:block">
-          <Media src={profile.portrait_url} alt="" sizes="224px" className="aspect-[4/5] duotone" />
-        </Parallax>
-      )}
     </section>
   );
 }

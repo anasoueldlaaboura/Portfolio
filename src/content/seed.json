@@ -65,7 +65,13 @@
         "level": "B1",
         "hello": "Hola"
       }
-    ]
+    ],
+    "email": "anasoueld.pro@gmail.com",
+    "phone": "+33 6 02 73 00 41",
+    "facts": {
+      "fr": "Permis B\nNationalité italienne",
+      "en": "Driving licence (B)\nItalian citizen"
+    }
   },
   "settings": {
     "linkedin_url": null,
@@ -183,7 +189,13 @@
         "en": "Business Intelligence, Big Data, Corporate Strategy, Statistics, Machine Learning, Finance, Advanced Databases, Operations Research, AI."
       },
       "skills": [],
-      "is_current": true
+      "is_current": true,
+      "highlight": true,
+      "badge": {
+        "fr": "13ᵉ université mondiale · 1ʳᵉ en France — Classement de Shanghai 2026",
+        "en": "#13 worldwide · #1 in France — 2026 Shanghai Ranking"
+      },
+      "logo_url": "/logos/universite-paris-saclay.webp"
     },
     {
       "kind": "education",
@@ -222,6 +234,72 @@
       },
       "skills": [],
       "is_current": false
+    },
+    {
+      "kind": "side",
+      "title": {
+        "fr": "Livreur de presse",
+        "en": "Newspaper delivery"
+      },
+      "organization": "Rayaud Express",
+      "team": {},
+      "description": {},
+      "skills": []
+    },
+    {
+      "kind": "side",
+      "title": {
+        "fr": "Agent d'entrepôt",
+        "en": "Warehouse operative"
+      },
+      "organization": "Kuehne+Nagel",
+      "team": {},
+      "description": {},
+      "skills": []
+    },
+    {
+      "kind": "side",
+      "title": {
+        "fr": "Préparateur de commandes",
+        "en": "Order picker"
+      },
+      "organization": "Kuehne+Nagel",
+      "team": {},
+      "description": {},
+      "skills": []
+    },
+    {
+      "kind": "side",
+      "title": {
+        "fr": "Agent d'accueil",
+        "en": "Front desk agent"
+      },
+      "organization": "Basic-Fit",
+      "team": {},
+      "description": {},
+      "skills": []
+    },
+    {
+      "kind": "side",
+      "title": {
+        "fr": "Équipier restauration",
+        "en": "Crew member"
+      },
+      "organization": "McDonald's",
+      "team": {},
+      "description": {},
+      "skills": []
+    },
+    {
+      "kind": "side",
+      "title": {
+        "fr": "Équipier restauration",
+        "en": "Crew member"
+      },
+      "organization": "Subway",
+      "team": {},
+      "description": {},
+      "skills": []
     }
   ],
   "expertise": [

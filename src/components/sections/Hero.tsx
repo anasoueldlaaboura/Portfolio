@@ -1,6 +1,6 @@
 "use client";
 import { motion, useScroll, useTransform } from "motion/react";
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import Media from "@/components/site/Media";
 
 const ease = [0.22, 1, 0.36, 1] as const;
@@ -8,10 +8,21 @@ const ease = [0.22, 1, 0.36, 1] as const;
 type Props = {
   name: string; tagline: string; headline: string; domain: string; location?: string | null;
   portrait?: string | null; portraitAlt: string; labels: { scroll: string; basedIn: string; available: string };
-  languages?: string[];
+  /** Infos pratiques (Permis B, nationalité…) */
+  facts?: string[];
+  /** Email et téléphone encodés côté serveur : décodés seulement dans le navigateur (anti-robots). */
+  contact?: { email?: string; phone?: string };
 };
 
-export default function Hero({ name, tagline, headline, domain, location, portrait, portraitAlt, labels, languages = [] }: Props) {
+const decode = (v?: string) => {
+  if (!v) return "";
+  try { return decodeURIComponent(escape(atob(v.split("").reverse().join("")))); } catch { return ""; }
+};
+
+export default function Hero({ name, tagline, headline, domain, location, portrait, portraitAlt, labels, facts = [], contact }: Props) {
+  const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
+  useEffect(() => { setEmail(decode(contact?.email)); setPhone(decode(contact?.phone)); }, [contact?.email, contact?.phone]);
   const ref = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
   const nameY = useTransform(scrollYProgress, [0, 1], ["0%", "-35%"]);
@@ -26,14 +37,6 @@ export default function Hero({ name, tagline, headline, domain, location, portra
       {/* Bandeau supérieur */}
       <motion.div style={{ opacity: fade }} className="container-x relative z-20 flex items-start justify-between pt-6 kicker text-muted">
         <motion.span initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.2, duration: 1, ease }}>{domain}</motion.span>
-        <motion.span initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.3, duration: 1, ease }} className="hidden text-right md:block">
-          {labels.available}
-          {languages.length > 0 && (
-            <a href="#languages" className="mt-2 flex justify-end gap-2 text-ink" aria-label={languages.join(", ")}>
-              {languages.map((c) => <span key={c} className="border border-ink/25 px-1.5 py-0.5 transition-colors hover:border-bordeaux hover:text-bordeaux">{c}</span>)}
-            </a>
-          )}
-        </motion.span>
       </motion.div>
 
       {/* Portrait éditorial */}
@@ -75,7 +78,19 @@ export default function Hero({ name, tagline, headline, domain, location, portra
 
       {/* Pied du hero */}
       <motion.div style={{ opacity: fade }} className="container-x absolute inset-x-0 bottom-6 z-20 flex items-end justify-between kicker text-muted">
-        {location ? <span>{labels.basedIn} {location}</span> : <span />}
+        <p className="flex max-w-[75%] flex-col gap-y-1 md:flex-row md:flex-wrap md:items-center md:gap-x-3">
+          {[
+            location && <span key="loc">{labels.basedIn} {location}</span>,
+            ...facts.map((f) => <span key={f}>{f}</span>),
+            email && <a key="mail" href={`mailto:${email}`} className="ulink normal-case tracking-[0.08em] text-ink">{email}</a>,
+            phone && <a key="tel" href={`tel:${phone.replace(/[^+\d]/g, "")}`} className="ulink text-ink">{phone}</a>,
+          ].filter(Boolean).map((el, i) => (
+            <span key={i} className="inline-flex items-center gap-3">
+              {i > 0 && <span aria-hidden className="hidden text-brass md:inline">·</span>}
+              {el}
+            </span>
+          ))}
+        </p>
         <span className="flex items-center gap-3">
           {labels.scroll}
           <span className="relative block h-10 w-px overflow-hidden bg-ink/15">
