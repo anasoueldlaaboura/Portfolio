@@ -77,7 +77,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
           <div id="life">
             {on("transition") && <HumanTransition quote={tr(settings.quote, locale)} words={dict.human.reveal} kicker={dict.human.kicker} />}
             {on("books") && <Bookshelf books={d.books} dict={dict} />}
-            {on("interests") && <Interests items={interests} labels={{ title: dict.interests.title, open: dict.cursor.open, close: dict.books.close }} />}
+            {on("interests") && <Interests items={interests} labels={{ ...dict.interests, open: dict.cursor.open, close: dict.books.close }} />}
             {on("travel") && <Postcards travels={d.travels} locale={locale} dict={dict} signature={`${profile.name.charAt(0)}.`} />}
             {on("music") && <Vinyls records={d.music} dict={dict} />}
             {on("gallery") && <Gallery items={d.gallery} locale={locale} dict={dict} />}

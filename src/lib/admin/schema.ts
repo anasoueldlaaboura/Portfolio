@@ -178,12 +178,12 @@ export const ENTITIES: Entity[] = [
     ],
   },
   {
-    key: "interests", table: "interests", label: "Centres d'intérêt", singular: "Centre d'intérêt",
+    key: "interests", table: "interests", label: "Art & loisirs", singular: "Œuvre",
     listTitle: (r) => fr(r.title),
     fields: [
-      { name: "title", label: "Titre (ex. Football, Photographie, Cuisine)", type: "l10n", required: true, preview: "display" },
-      { name: "media", label: "Photos & vidéos", type: "media", help: "Images (compressées automatiquement) ou vidéos MP4/MOV jusqu'à 50 Mo." },
-      { name: "keywords", label: "Mots-clés (en mouvement)", type: "tags", help: "Quelques mots séparés par des virgules — ils défilent quand on ouvre l'élément." },
+      { name: "title", label: "Titre de l'œuvre (ex. Boxe, Piano, Production musicale)", type: "l10n", required: true, preview: "display" },
+      { name: "media", label: "Photo ou vidéo", type: "media", help: "La première est « peinte » sur le site. Les autres s'affichent quand on ouvre l'œuvre." },
+      { name: "keywords", label: "Médium (mots-clés)", type: "tags", help: "Comme sur un cartel de musée — ex. Gants, sueur, rythme." },
       { name: "is_current", label: "En ce moment — afficher dans le bandeau « Currently »", type: "boolean" },
       { name: "published", label: "Visible sur le site", type: "boolean" },
     ],

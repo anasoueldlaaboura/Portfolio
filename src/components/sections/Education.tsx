@@ -29,9 +29,9 @@ export default function Education({ items, locale, dict }: { items: TimelineItem
             <div className="relative grid gap-10 p-8 md:grid-cols-12 md:p-14">
               <div className="md:col-span-8">
                 {featured.logo_url && (
-                  // Logo passé en ivoire pour rester lisible sur le fond sombre
-                  <Image src={featured.logo_url} alt={featured.organization} width={1280} height={450} sizes="220px"
-                    className="mb-10 h-12 w-auto opacity-90 [filter:brightness(0)_invert(0.94)_sepia(0.15)] md:h-14" />
+                  // Mobile : logo en haut de la carte (sur ordinateur, il est à droite du titre)
+                  <Image src={featured.logo_url} alt={featured.organization} width={1280} height={450} sizes="180px"
+                    className="mb-8 h-10 w-auto opacity-90 [filter:brightness(0)_invert(0.94)_sepia(0.15)] md:hidden" />
                 )}
                 <p className="kicker flex items-center gap-3 text-brass"><span aria-hidden>✦</span>{dict.education.flagship}<span className="text-ivory/50">· {featured.period}</span></p>
                 <h3 className="display display-l mt-6">{tr(featured.title, locale)}</h3>
@@ -39,9 +39,16 @@ export default function Education({ items, locale, dict }: { items: TimelineItem
                 {tr(featured.team, locale) && <p className="kicker mt-2 text-ivory/60">{tr(featured.team, locale)}</p>}
                 {tr(featured.description, locale) && <p className="mt-8 max-w-2xl leading-relaxed text-ivory/80">{tr(featured.description, locale)}</p>}
               </div>
-              {tr(featured.badge, locale) && (
-                <div className="self-end md:col-span-4">
-                  <p className="serif border-l-2 border-brass pl-5 text-2xl leading-snug text-brass md:text-3xl">{tr(featured.badge, locale)}</p>
+              {(featured.logo_url || tr(featured.badge, locale)) && (
+                <div className="flex flex-col justify-between gap-10 md:col-span-4">
+                  {featured.logo_url && (
+                    // Ordinateur : logo à droite du titre, passé en ivoire pour rester lisible sur le fond sombre
+                    <Image src={featured.logo_url} alt={featured.organization} width={1280} height={450} sizes="260px"
+                      className="hidden h-16 w-auto self-end opacity-90 [filter:brightness(0)_invert(0.94)_sepia(0.15)] md:mt-14 md:block lg:h-20" />
+                  )}
+                  {tr(featured.badge, locale) && (
+                    <p className="serif border-l-2 border-brass pl-5 text-2xl leading-snug text-brass md:text-3xl">{tr(featured.badge, locale)}</p>
+                  )}
                 </div>
               )}
             </div>

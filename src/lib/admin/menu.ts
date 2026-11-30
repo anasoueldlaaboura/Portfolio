@@ -36,7 +36,7 @@ export const MENU: MenuGroup[] = [
     items: [
       { entity: "transition", label: "Transition Data → Life", desc: "Le passage animé avec ta citation.", section: "transition", uiKeys: ["human.kicker", "human.reveal"] },
       { entity: "books", label: "Livres", desc: "Titre, auteur, photo, mots-clés.", section: "books", uiKeys: ["books.title"] },
-      { entity: "interests", label: "Centres d'intérêt", desc: "Ton sport et tes autres passions.", section: "interests", uiKeys: ["interests.title"] },
+      { entity: "interests", label: "Art & loisirs", desc: "Pour l'amour de l'art : boxe, piano, production musicale…", section: "interests", uiKeys: ["interests.kicker", "interests.title", "interests.intro", "interests.medium"] },
       { entity: "travels", label: "Voyages", desc: "Tes voyages en cartes postales — ajoute ou retire une carte.", section: "travel", uiKeys: ["travel.title", "travel.count"] },
       { entity: "music", label: "Vinyles", desc: "Ta collection : album, artiste, pochette, mots-clés.", section: "music", uiKeys: ["vinyls.title", "vinyls.count", "vinyls.onTurntable"] },
       { entity: "gallery", label: "Galerie", desc: "Tes photos.", section: "gallery", uiKeys: ["gallery.title"] },

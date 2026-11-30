@@ -16,7 +16,7 @@ export const SECTIONS = [
   { key: "tools", label: "Outils", desc: "Power BI, SQL, Python…" },
   { key: "transition", label: "Transition Data → Life", desc: "Le passage animé DATA → LIFE avec la citation." },
   { key: "books", label: "Bibliothèque", desc: "Tes livres." },
-  { key: "interests", label: "Centres d'intérêt", desc: "Sport, photo, cuisine… : titre, photos/vidéos, mots-clés." },
+  { key: "interests", label: "Art & loisirs", desc: "Pour l'amour de l'art : tes passions exposées comme des œuvres." },
   { key: "travel", label: "Voyages", desc: "Tes voyages en cartes postales." },
   { key: "music", label: "Vinyles", desc: "Ta collection de vinyles." },
   { key: "gallery", label: "Galerie photo", desc: "Les photos de vie." },
