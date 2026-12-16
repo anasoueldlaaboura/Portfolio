@@ -97,8 +97,8 @@
       {
         "value": "+3",
         "label": {
-          "fr": "ans d'expérience professionnelle",
-          "en": "years of professional experience"
+          "fr": "ans d'expérience professionnelle dans la data",
+          "en": "years of professional experience in data"
         }
       },
       {
@@ -648,7 +648,15 @@
         "Musées",
         "Management d'artistes"
       ],
-      "published": true
+      "published": true,
+      "keywords_en": [
+        "Guitar",
+        "Piano",
+        "Music composition",
+        "Music production",
+        "Museums",
+        "Artist management"
+      ]
     },
     {
       "title": {
@@ -664,7 +672,12 @@
         "Boxe anglaise",
         "Course à pied"
       ],
-      "published": true
+      "published": true,
+      "keywords_en": [
+        "Football",
+        "Boxing",
+        "Running"
+      ]
     },
     {
       "title": {
@@ -680,7 +693,12 @@
         "Développement personnel",
         "Journaling"
       ],
-      "published": true
+      "published": true,
+      "keywords_en": [
+        "Meditation",
+        "Personal development",
+        "Journaling"
+      ]
     }
   ],
   "books": [],

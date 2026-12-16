@@ -142,7 +142,8 @@ create table if not exists public.books (
   comment jsonb not null default '{}',      -- commentaire long
   read_date date,
   is_current boolean not null default false, -- « En ce moment » → bandeau Currently
-  keywords text[] not null default '{}',      -- mots-clés animés
+  keywords text[] not null default '{}',      -- pratiques (FR)
+  keywords_en text[] not null default '{}',   -- pratiques (EN)
   media jsonb not null default '[]',        -- [{"url","type":"image|video"}]
   sort int not null default 0,
   published boolean not null default true,

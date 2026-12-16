@@ -8,7 +8,7 @@ import countries from "@/content/countries.json";
  */
 export type FieldType =
   | "text" | "textarea" | "l10n" | "l10n_long" | "image" | "images" | "links" | "tags"
-  | "number" | "select" | "boolean" | "date" | "languages" | "slug" | "url" | "country" | "media" | "figures";
+  | "number" | "select" | "boolean" | "date" | "languages" | "slug" | "url" | "country" | "media" | "figures" | "practices";
 
 /** Style de l'aperçu en direct (reprend la typographie du site). */
 export type PreviewStyle = "display" | "title" | "lede" | "kicker" | "body" | "quote" | "none";
@@ -16,6 +16,8 @@ export type PreviewStyle = "display" | "title" | "lede" | "kicker" | "body" | "q
 export type Field = {
   name: string; label: string; type: FieldType; required?: boolean; help?: string; preview?: PreviewStyle;
   options?: { value: string; label: string }[]; min?: number; max?: number;
+  /** Type « practices » : colonne qui reçoit la version anglaise (la colonne `name` reçoit le français). */
+  pair?: string;
 };
 
 export type Entity = {
@@ -186,9 +188,13 @@ export const ENTITIES: Entity[] = [
   {
     key: "interests", table: "interests", label: "Passions & curiosités", singular: "Groupe",
     listTitle: (r) => fr(r.title),
+    listSub: (r) => {
+      const k = (r.keywords as string[] | null) ?? [];
+      return k.length ? `${k.length} pratique${k.length > 1 ? "s" : ""} · ${k.join(", ")}` : "Aucune pratique";
+    },
     fields: [
       { name: "title", label: "Groupe (ex. Art, Sport, Bien-être mental)", type: "l10n", required: true, preview: "display" },
-      { name: "keywords", label: "Pratiques", type: "tags", help: "Les cartes de la pile, dans l'ordre — ex. Guitare, Piano, Composition musicale." },
+      { name: "keywords", pair: "keywords_en", label: "Pratiques", type: "practices", help: "Chaque ligne = une carte de la pile, en français et en anglais. Les flèches changent l'ordre." },
       { name: "media", label: "Photo ou vidéo", type: "media", help: "La première photo sert de fond à la carte de couverture. Toutes s'affichent quand on ouvre le groupe." },
       { name: "is_current", label: "En ce moment — afficher dans le bandeau « Currently »", type: "boolean" },
       { name: "published", label: "Visible sur le site", type: "boolean" },
@@ -291,6 +297,7 @@ function fieldSchema(f: Field): z.ZodType {
     case "date": return z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional().or(z.literal("").transform(() => null));
     case "languages": return z.array(z.object({ name: l10n, level: z.string().max(20), hello: z.string().max(40).optional() })).max(15);
     case "figures": return z.array(z.object({ value: z.string().trim().max(12), label: l10n })).max(8);
+    case "practices": return z.array(z.object({ fr: z.string().trim().max(60), en: z.string().trim().max(60) })).max(20);
     case "media": return z.array(z.object({ url: safeUrl, type: z.enum(["image", "video"]) })).max(30);
     case "country": {
       const codes = z.enum(countries.map((c) => c.code) as [string, ...string[]]);
@@ -301,4 +308,16 @@ function fieldSchema(f: Field): z.ZodType {
 
 export function entitySchema(e: Entity) {
   return z.object(Object.fromEntries(e.fields.map((f) => [f.name, fieldSchema(f)]))).strict();
+}
+
+/** Après validation : une liste de pratiques {fr,en} est rangée dans ses deux colonnes (FR et EN). */
+export function toColumns(e: Entity, data: Record<string, unknown>) {
+  const out = { ...data };
+  for (const f of e.fields) {
+    if (f.type !== "practices" || !f.pair) continue;
+    const rows = ((data[f.name] as { fr: string; en: string }[]) ?? []).filter((r) => r.fr || r.en);
+    out[f.name] = rows.map((r) => r.fr || r.en);
+    out[f.pair] = rows.map((r) => r.en || r.fr);
+  }
+  return out;
 }

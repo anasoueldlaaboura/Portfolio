@@ -12,7 +12,7 @@ type V = Record<string, unknown>;
 
 const defaults: Record<Field["type"], unknown> = {
   text: "", textarea: "", slug: "", url: null, image: null, l10n: {}, l10n_long: {}, images: [], links: [], tags: [],
-  number: null, select: undefined, boolean: false, date: null, languages: [], country: null, media: [], figures: [],
+  number: null, select: undefined, boolean: false, date: null, languages: [], country: null, media: [], figures: [], practices: [],
 };
 
 export default function EntityForm({ entityKey, id, initial }: { entityKey: string; id: string | null; initial: V }) {
@@ -21,7 +21,15 @@ export default function EntityForm({ entityKey, id, initial }: { entityKey: stri
   const [pending, start] = useTransition();
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [values, setValues] = useState<V>(() =>
-    Object.fromEntries(entity.fields.map((f) => [f.name, initial[f.name] ?? (f.type === "select" ? f.options?.[0]?.value : defaults[f.type])])),
+    Object.fromEntries(entity.fields.map((f) => {
+      // Pratiques : on réunit les colonnes FR et EN en lignes { fr, en }
+      if (f.type === "practices") {
+        const frs = (initial[f.name] as string[] | null) ?? [];
+        const ens = (f.pair ? (initial[f.pair] as string[] | null) : null) ?? [];
+        return [f.name, frs.map((x, i) => ({ fr: x, en: ens[i] ?? "" }))];
+      }
+      return [f.name, initial[f.name] ?? (f.type === "select" ? f.options?.[0]?.value : defaults[f.type])];
+    })),
   );
   const set = (k: string, v: unknown) => setValues((s) => ({ ...s, [k]: v }));
 
@@ -104,6 +112,38 @@ function FieldInput({ field: f, value, onChange, folder }: { field: Field; value
     }
     case "tags":
       return <TagsInput id={id} label={label} value={(value as string[]) ?? []} onChange={onChange} />;
+    case "practices": {
+      const arr = (value as { fr: string; en: string }[]) ?? [];
+      const upd = (i: number, patch: Partial<{ fr: string; en: string }>) => onChange(arr.map((x, j) => (j === i ? { ...x, ...patch } : x)));
+      const move = (i: number, d: -1 | 1) => {
+        const next = [...arr];
+        [next[i], next[i + d]] = [next[i + d], next[i]];
+        onChange(next);
+      };
+      return (
+        <fieldset>
+          <legend className="admin-label">{f.label} <span className="font-normal text-muted">({arr.length})</span></legend>
+          {arr.length > 0 && (
+            <div className="mb-1 grid grid-cols-[2rem_1fr_1fr_auto] gap-2 px-1 text-xs uppercase tracking-wider text-muted">
+              <span>N°</span><span>Français</span><span>English</span><span className="w-[6.5rem]" />
+            </div>
+          )}
+          {arr.map((p, i) => (
+            <div key={i} className="mb-2 grid grid-cols-[2rem_1fr_1fr_auto] items-center gap-2">
+              <span className="text-center text-sm text-muted">{String(i + 1).padStart(2, "0")}</span>
+              <input aria-label={`Pratique ${i + 1} en français`} placeholder="Nom en français" className="admin-input" value={p.fr} onChange={(e) => upd(i, { fr: e.target.value })} />
+              <input aria-label={`Pratique ${i + 1} en anglais`} placeholder="Name in English" className="admin-input" value={p.en} onChange={(e) => upd(i, { en: e.target.value })} />
+              <span className="flex w-[6.5rem] justify-end gap-1">
+                <button type="button" className="admin-btn admin-btn-ghost px-2" onClick={() => move(i, -1)} disabled={i === 0} aria-label="Monter">▲</button>
+                <button type="button" className="admin-btn admin-btn-ghost px-2" onClick={() => move(i, 1)} disabled={i === arr.length - 1} aria-label="Descendre">▼</button>
+                <button type="button" className="admin-btn admin-btn-danger px-2" onClick={() => onChange(arr.filter((_, j) => j !== i))} aria-label={`Supprimer la pratique ${i + 1}`}>✕</button>
+              </span>
+            </div>
+          ))}
+          <button type="button" className="admin-btn admin-btn-ghost mt-1" onClick={() => onChange([...arr, { fr: "", en: "" }])}>+ Ajouter une pratique</button>
+        </fieldset>
+      );
+    }
     case "figures": {
       const arr = (value as { value: string; label: L }[]) ?? [];
       const upd = (i: number, patch: Partial<{ value: string; label: L }>) => onChange(arr.map((x, j) => (j === i ? { ...x, ...patch } : x)));

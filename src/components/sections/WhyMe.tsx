@@ -43,9 +43,9 @@ export default function WhyMe({ reasons, figures, labels }: { reasons: Reason[];
       {figures.length > 0 && (
         <dl className="mt-14 grid grid-cols-2 gap-px bg-ink/15 md:grid-cols-4">
           {figures.map((f, i) => (
-            <Reveal key={i} delay={i * 0.08} className="flex flex-col-reverse bg-ivory py-8 pr-4 md:px-6 md:py-10 first:md:pl-0">
-              <dt className="kicker mt-3 text-muted">{f.label}</dt>
-              <dd className="display text-6xl text-bordeaux md:text-7xl"><CountUp value={f.value} /></dd>
+            <Reveal key={i} delay={i * 0.08} className="flex flex-col items-center justify-start bg-ivory px-3 py-8 text-center md:px-6 md:py-10">
+              <dt className="kicker order-2 mt-3 text-muted">{f.label}</dt>
+              <dd className="display order-1 text-6xl leading-none text-bordeaux md:text-7xl"><CountUp value={f.value} /></dd>
             </Reveal>
           ))}
         </dl>

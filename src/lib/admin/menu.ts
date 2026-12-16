@@ -36,7 +36,7 @@ export const MENU: MenuGroup[] = [
       { entity: "transition", label: "Transition Pro → Person", desc: "Le passage animé entre les deux parties, avec ta citation.", section: "transition", uiKeys: ["human.kicker", "human.from", "human.to", "human.reveal"] },
       { entity: "languages", label: "Langues", desc: "Tes langues et leur niveau.", section: "languages", uiKeys: ["languages.kicker", "languages.title", "languages.count"] },
       { entity: "books", label: "Livres", desc: "Titre, auteur, photo, mots-clés.", section: "books", uiKeys: ["books.title"] },
-      { entity: "interests", label: "Passions & curiosités", desc: "Tes groupes (Art, Sport, Bien-être mental) et leurs pratiques.", section: "interests", uiKeys: ["interests.kicker", "interests.title", "interests.intro", "interests.practices"] },
+      { entity: "interests", label: "Passions & curiosités", desc: "Tes groupes (Art, Sport, Bien-être mental) : ajoute, retire, réordonne les groupes et leurs pratiques FR/EN.", section: "interests", uiKeys: ["interests.kicker", "interests.title", "interests.intro", "interests.practices"] },
       { entity: "travels", label: "Voyages", desc: "Tes voyages en cartes postales — ajoute ou retire une carte.", section: "travel", uiKeys: ["travel.title", "travel.count"] },
       { entity: "music", label: "Vinyles", desc: "Ta collection : album, artiste, pochette, mots-clés.", section: "music", uiKeys: ["vinyls.title", "vinyls.count", "vinyls.onTurntable"] },
       { entity: "gallery", label: "Galerie", desc: "Tes photos.", section: "gallery", uiKeys: ["gallery.title"] },

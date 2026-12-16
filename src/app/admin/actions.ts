@@ -1,7 +1,7 @@
 "use server";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { entitySchema, getEntity } from "@/lib/admin/schema";
+import { entitySchema, getEntity, toColumns } from "@/lib/admin/schema";
 import { getAdmin, serverClient } from "@/lib/supabase/server";
 
 type Result = { ok: true; id?: string } | { ok: false; error: string };
@@ -26,7 +26,7 @@ export async function saveEntity(key: string, id: string | null, payload: unknow
     const field = entity.fields.find((f) => f.name === issue?.path[0])?.label ?? String(issue?.path[0] ?? "");
     return { ok: false, error: `${field} : ${issue?.message}` };
   }
-  const data = parsed.data as Record<string, unknown>;
+  const data = toColumns(entity, parsed.data as Record<string, unknown>);
 
   // Un seul morceau "en écoute" à la fois
   if (entity.table === "music" && data.is_current) await db.from("music").update({ is_current: false }).neq("id", id ?? "00000000-0000-0000-0000-000000000000");

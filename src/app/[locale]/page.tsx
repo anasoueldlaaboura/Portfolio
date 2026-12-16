@@ -35,7 +35,9 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
   const on = (k: SectionKey) => isOn(settings.sections, k);
   const ticker = buildCurrently(d, locale, dict);
   const interests = d.interests.map((i) => ({
-    id: i.id, title: tr(i.title, locale), keywords: i.keywords ?? [],
+    id: i.id, title: tr(i.title, locale),
+    // Pratiques : version anglaise si elle existe, sinon la liste française
+    keywords: locale === "en" && i.keywords_en?.length ? i.keywords_en : i.keywords ?? [],
     media: [...(i.media ?? []), ...(i.image_url && !(i.media ?? []).length ? [{ url: i.image_url, type: "image" as const }] : [])],
   }));
   const work = d.timeline.filter((t) => t.kind === "work");

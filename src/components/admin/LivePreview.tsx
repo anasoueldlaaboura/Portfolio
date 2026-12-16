@@ -66,6 +66,24 @@ export default function LivePreview({ entity, values }: { entity: Entity; values
               </div>
             );
           }
+          if (f.type === "practices" && Array.isArray(v) && v.length) {
+            // Aperçu de la pile déployée, dans la langue choisie
+            return (
+              <div key={f.name}>
+                <div className="rounded-[3px] bg-bordeaux p-4 text-ivory">
+                  <span className="kicker text-brass">{(v as unknown[]).length} {lang === "fr" ? "pratiques" : "practices"}</span>
+                </div>
+                <ol>
+                  {(v as { fr: string; en: string }[]).map((p, i) => (
+                    <li key={i} className="mt-1.5 flex justify-between rounded-[3px] border border-ink/15 bg-paper px-4 py-2.5">
+                      <span className="serif text-xl">{(lang === "fr" ? p.fr : p.en) || <span className="text-muted">{lang === "fr" ? p.en : p.fr} (à traduire)</span>}</span>
+                      <span className="kicker text-brass">{String(i + 1).padStart(2, "0")}</span>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            );
+          }
           if (f.name === "keywords" && Array.isArray(v) && v.length) {
             return <Keywords key={f.name} words={v as string[]} className="border-y border-ink/15 py-3" />;
           }

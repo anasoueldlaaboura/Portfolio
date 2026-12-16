@@ -29,7 +29,7 @@ export type Tool = Base & { name: string; is_current?: boolean; category?: strin
 export type GalleryItem = Base & { image_url: string; alt: L10n; caption: L10n; format: "portrait" | "landscape" | "wide" | "square" };
 export type Track = Base & LifeFields & { artist: string; track: string; genre?: string | null; cover_url?: string | null; link?: string | null; is_current: boolean };
 export type NowItem = Base & { label: L10n; value: L10n; in_ticker: boolean };
-export type Interest = Base & LifeFields & { is_current?: boolean; title: L10n; description: L10n; image_url?: string | null };
+export type Interest = Base & LifeFields & { keywords_en?: string[]; is_current?: boolean; title: L10n; description: L10n; image_url?: string | null };
 
 export type SiteData = {
   profile: Profile; settings: Settings; timeline: TimelineItem[]; expertise: Expertise[]; projects: Project[];
