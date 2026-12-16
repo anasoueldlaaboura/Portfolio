@@ -67,6 +67,7 @@ create table if not exists public.settings (
   footer_note jsonb not null default '{}',
   quote jsonb not null default '{}',        -- grande citation qui traverse l'écran
   sections jsonb not null default '{}',     -- sections activées/désactivées depuis l'admin
+  key_figures jsonb not null default '[]',  -- chiffres clés [{"value","label":{fr,en}}]
   updated_at timestamptz not null default now()
 );
 

@@ -90,8 +90,42 @@
       "en": "Made with curiosity, in Paris."
     },
     "quote": {
-      "fr": "Mais les chiffres ne disent pas tout.",
-      "en": "But numbers aren't everything."
+      "fr": "Mais un CV ne dit pas tout.",
+      "en": "But a résumé doesn't tell it all."
+    },
+    "key_figures": [
+      {
+        "value": "+3",
+        "label": {
+          "fr": "ans d'expérience professionnelle",
+          "en": "years of professional experience"
+        }
+      },
+      {
+        "value": "5",
+        "label": {
+          "fr": "langues parlées",
+          "en": "languages spoken"
+        }
+      },
+      {
+        "value": "13ᵉ",
+        "label": {
+          "fr": "université mondiale (Shanghai 2026)",
+          "en": "university worldwide (Shanghai 2026)"
+        }
+      },
+      {
+        "value": "10+",
+        "label": {
+          "fr": "outils data pratiqués",
+          "en": "data tools used"
+        }
+      }
+    ],
+    "sections": {
+      "intro": false,
+      "music": false
     }
   },
   "timeline": [
@@ -192,8 +226,8 @@
       "is_current": true,
       "highlight": true,
       "badge": {
-        "fr": "13ᵉ université mondiale · 1ʳᵉ en France — Classement de Shanghai 2026",
-        "en": "#13 worldwide · #1 in France — 2026 Shanghai Ranking"
+        "fr": "13ᵉ mondiale · 1ʳᵉ en France · 1ʳᵉ d'Europe continentale — Classement de Shanghai 2026",
+        "en": "#13 worldwide · #1 in France · #1 in continental Europe — 2026 Shanghai Ranking"
       },
       "logo_url": "/logos/universite-paris-saclay.webp"
     },
@@ -305,74 +339,47 @@
   "expertise": [
     {
       "title": {
-        "fr": "Data Analysis",
-        "en": "Data Analysis"
+        "fr": "Déjà opérationnel",
+        "en": "Already hands-on"
       },
       "description": {
-        "fr": "Explorer, nettoyer, croiser. Voir la tendance avant qu'elle ne devienne évidente.",
-        "en": "Explore, clean, cross-reference. Spot the trend before it becomes obvious."
+        "fr": "Trois ans d'alternance data dans un grand groupe : Groupama d'Oc, puis Groupama Assurances Mutuelles. Indicateurs, tableaux de bord, analyses de marché : je connais déjà le terrain.",
+        "en": "Three years as a data apprentice in a major group: Groupama d'Oc, then Groupama Assurances Mutuelles. KPIs, dashboards, market analyses: I already know the field."
       },
-      "skills": [
-        "SQL",
-        "SAS",
-        "Python",
-        "Excel",
-        "Statistics",
-        "Data Manipulation"
-      ]
+      "skills": []
     },
     {
       "title": {
-        "fr": "Business Intelligence",
-        "en": "Business Intelligence"
+        "fr": "Le pont entre métier et tech",
+        "en": "The bridge between business and tech"
       },
       "description": {
-        "fr": "Des tableaux de bord qui se lisent en dix secondes — et qui restent à jour tout seuls.",
-        "en": "Dashboards you can read in ten seconds — and that keep themselves up to date."
+        "fr": "Je participe au recueil des besoins, je traduis les attentes métier en solutions data et je coordonne avec les équipes data et IT pour livrer une réponse claire.",
+        "en": "I gather business needs, turn them into data solutions and coordinate with data and IT teams to deliver a clear answer."
       },
-      "skills": [
-        "Power BI",
-        "Qlik",
-        "Tableau",
-        "Dashboarding",
-        "Reporting",
-        "KPI",
-        "VBA"
-      ]
+      "skills": []
     },
     {
       "title": {
-        "fr": "Business Analysis",
-        "en": "Business Analysis"
+        "fr": "Fait pour l'international",
+        "en": "Built for international"
       },
       "description": {
-        "fr": "Écouter le métier, poser les bonnes questions, traduire un besoin en solution.",
-        "en": "Listen to the business, ask the right questions, turn a need into a solution."
+        "fr": "Cinq langues, des études en Italie et en France : je travaille aussi naturellement en français qu'en anglais ou en italien.",
+        "en": "Five languages, studies in Italy and France: I work as naturally in English as in French or Italian."
       },
-      "skills": [
-        "Requirements gathering",
-        "Market analysis",
-        "Business projections",
-        "Data-driven strategy"
-      ]
+      "skills": []
     },
     {
       "title": {
-        "fr": "Data",
-        "en": "Data"
+        "fr": "J'apprends vite, je m'adapte",
+        "en": "Fast learner, quick to adapt"
       },
       "description": {
-        "fr": "Préparer, orchestrer, fiabiliser — pour que l'analyse repose sur du solide.",
-        "en": "Prepare, orchestrate, make it reliable — so the analysis stands on solid ground."
+        "fr": "Cinq villes, deux pays, et des jobs de terrain avant la data : entrepôt, restauration, accueil. Je trouve ma place vite, dans n'importe quelle équipe.",
+        "en": "Five cities, two countries, and hands-on jobs before data: warehouse, restaurants, front desk. I find my place fast, in any team."
       },
-      "skills": [
-        "Dataiku",
-        "Talend",
-        "Airflow",
-        "ETL / Data Preparation",
-        "Databases",
-        "Big Data"
-      ]
+      "skills": []
     }
   ],
   "projects": [
@@ -623,7 +630,59 @@
       }
     }
   ],
-  "interests": [],
+  "interests": [
+    {
+      "title": {
+        "fr": "Art",
+        "en": "Art"
+      },
+      "description": {
+        "fr": "",
+        "en": ""
+      },
+      "keywords": [
+        "Guitare",
+        "Piano",
+        "Composition musicale",
+        "Production musicale",
+        "Musées",
+        "Management d'artistes"
+      ],
+      "published": true
+    },
+    {
+      "title": {
+        "fr": "Sport",
+        "en": "Sport"
+      },
+      "description": {
+        "fr": "",
+        "en": ""
+      },
+      "keywords": [
+        "Football",
+        "Boxe anglaise",
+        "Course à pied"
+      ],
+      "published": true
+    },
+    {
+      "title": {
+        "fr": "Bien-être mental",
+        "en": "Mental well-being"
+      },
+      "description": {
+        "fr": "",
+        "en": ""
+      },
+      "keywords": [
+        "Méditation",
+        "Développement personnel",
+        "Journaling"
+      ],
+      "published": true
+    }
+  ],
   "books": [],
   "travels": [],
   "music": [],

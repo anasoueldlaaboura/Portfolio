@@ -3,10 +3,11 @@ import { motion, useScroll, useTransform } from "motion/react";
 import { useRef } from "react";
 
 /**
- * Le pivot narratif : DATA se dissout, LIFE apparaît, puis la citation traverse l'écran
+ * Le pivot narratif entre les deux parties du site : « Pro » se dissout, « Person » apparaît,
+ * puis la citation traverse l'écran (les deux mots se modifient dans l'admin)
  * et les facettes de la personnalité se révèlent.
  */
-export default function HumanTransition({ quote, words, kicker }: { quote: string; words: string[]; kicker: string }) {
+export default function HumanTransition({ quote, words, kicker, from, to }: { quote: string; words: string[]; kicker: string; from: string; to: string }) {
   const ref = useRef<HTMLElement>(null);
   const { scrollYProgress: p } = useScroll({ target: ref, offset: ["start start", "end end"] });
 
@@ -21,16 +22,16 @@ export default function HumanTransition({ quote, words, kicker }: { quote: strin
   const fg = useTransform(p, [0, 0.3], ["#1d1a17", "#f4eee3"]);
 
   return (
-    <motion.section ref={ref} style={{ backgroundColor: bg, color: fg }} className="relative h-[240vh]" aria-label={quote}>
+    <motion.section ref={ref} id="person" style={{ backgroundColor: bg, color: fg }} className="relative h-[240vh]" aria-label={quote}>
       <div className="sticky top-0 flex h-[100svh] flex-col justify-center overflow-hidden">
         <p className="kicker container-x absolute top-24 opacity-70">{kicker}</p>
 
         <div className="relative grid place-items-center">
           <motion.p aria-hidden style={{ opacity: dataOpacity, filter: dataBlur, scale: dataScale }} className="display display-xxl absolute">
-            DATA
+            {from}
           </motion.p>
           <motion.p aria-hidden style={{ opacity: lifeOpacity, y: lifeY }} className="display display-xxl italic text-brass">
-            Life
+            {to}
           </motion.p>
         </div>
 

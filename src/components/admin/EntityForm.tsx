@@ -12,7 +12,7 @@ type V = Record<string, unknown>;
 
 const defaults: Record<Field["type"], unknown> = {
   text: "", textarea: "", slug: "", url: null, image: null, l10n: {}, l10n_long: {}, images: [], links: [], tags: [],
-  number: null, select: undefined, boolean: false, date: null, languages: [], country: null, media: [],
+  number: null, select: undefined, boolean: false, date: null, languages: [], country: null, media: [], figures: [],
 };
 
 export default function EntityForm({ entityKey, id, initial }: { entityKey: string; id: string | null; initial: V }) {
@@ -104,6 +104,24 @@ function FieldInput({ field: f, value, onChange, folder }: { field: Field; value
     }
     case "tags":
       return <TagsInput id={id} label={label} value={(value as string[]) ?? []} onChange={onChange} />;
+    case "figures": {
+      const arr = (value as { value: string; label: L }[]) ?? [];
+      const upd = (i: number, patch: Partial<{ value: string; label: L }>) => onChange(arr.map((x, j) => (j === i ? { ...x, ...patch } : x)));
+      return (
+        <fieldset>
+          <legend className="admin-label">{f.label}</legend>
+          {arr.map((fig, i) => (
+            <div key={i} className="mb-2 flex gap-2">
+              <input aria-label="Chiffre" placeholder="13ᵉ" className="admin-input max-w-24 text-center font-semibold" value={fig.value} onChange={(e) => upd(i, { value: e.target.value })} />
+              <input aria-label="Légende FR" placeholder="Légende FR" className="admin-input" value={fig.label?.fr ?? ""} onChange={(e) => upd(i, { label: { ...fig.label, fr: e.target.value } })} />
+              <input aria-label="Légende EN" placeholder="Legend EN" className="admin-input" value={fig.label?.en ?? ""} onChange={(e) => upd(i, { label: { ...fig.label, en: e.target.value } })} />
+              <button type="button" className="admin-btn admin-btn-danger" onClick={() => onChange(arr.filter((_, j) => j !== i))}>✕</button>
+            </div>
+          ))}
+          <button type="button" className="admin-btn admin-btn-ghost" onClick={() => onChange([...arr, { value: "", label: {} }])}>+ Chiffre</button>
+        </fieldset>
+      );
+    }
     case "media": {
       const arr = (value as { url: string; type: "image" | "video" }[]) ?? [];
       return <MediaInput label={f.label} value={arr} onChange={onChange} folder={folder} />;

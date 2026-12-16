@@ -40,7 +40,7 @@ export default function Nav({ locale, dict, name, linkedin, show }: { locale: Lo
     { href: `/${locale}`, label: dict.nav.home },
     show.about && { href: `/${locale}#about`, label: dict.nav.about },
     show.work && { href: `/${locale}#work`, label: dict.nav.work },
-    show.life && { href: `/${locale}#life`, label: dict.nav.life },
+    show.life && { href: `/${locale}#person-part`, label: dict.nav.life },
   ].filter(Boolean) as { href: string; label: string }[];
 
   return (

@@ -74,7 +74,7 @@ body::before {
 /* ---------- Ticker ---------- */
 .ticker { overflow: hidden; white-space: nowrap; mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
 .ticker-track { display: inline-flex; gap: 3rem; animation: ticker 40s linear infinite; will-change: transform; }
-.ticker:hover .ticker-track { animation-play-state: paused; }
+.ticker:hover .ticker-track, .tools-marquee:hover .ticker-track { animation-play-state: paused; }
 @keyframes ticker { to { transform: translateX(-50%); } }
 
 /* ---------- Curseur ---------- */

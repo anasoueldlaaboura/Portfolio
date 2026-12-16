@@ -46,6 +46,15 @@ export default function LivePreview({ entity, values }: { entity: Entity; values
               </div>
             );
           }
+          if (f.type === "figures" && Array.isArray(v) && v.length) {
+            return (
+              <dl key={f.name} className="grid grid-cols-2 gap-4">
+                {(v as { value: string; label: L }[]).map((fig, i) => (
+                  <div key={i} className="flex flex-col-reverse"><dt className="kicker mt-1 text-muted">{text(fig.label)}</dt><dd className="display text-5xl text-bordeaux">{fig.value}</dd></div>
+                ))}
+              </dl>
+            );
+          }
           if (f.type === "media" && Array.isArray(v) && v.length) {
             const items = v as { url: string; type: string }[];
             return (

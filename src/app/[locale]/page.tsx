@@ -1,5 +1,4 @@
 import { notFound } from "next/navigation";
-import { Reveal, ScrollWords } from "@/components/motion/Reveal";
 import About from "@/components/sections/About";
 import Education from "@/components/sections/Education";
 import Experience from "@/components/sections/Experience";
@@ -15,13 +14,13 @@ import Vinyls from "@/components/sections/Vinyls";
 import Postcards from "@/components/sections/Postcards";
 import SelectedWork from "@/components/sections/SelectedWork";
 import Tools from "@/components/sections/Tools";
-import WhatIDo from "@/components/sections/WhatIDo";
+import WhyMe from "@/components/sections/WhyMe";
 import Ticker from "@/components/site/Ticker";
 import { isLocale } from "@/i18n/config";
 import { getDict, getSiteData } from "@/lib/data";
 import { buildCurrently } from "@/lib/currently";
 import { tr } from "@/lib/l10n";
-import { isOn, LIFE_SECTIONS, type SectionKey } from "@/lib/sections";
+import { isOn, PERSON_SECTIONS, type SectionKey } from "@/lib/sections";
 
 /** Encode email / téléphone pour qu'ils n'apparaissent pas en clair dans le HTML (anti-robots). */
 const encodeContact = (v?: string | null) => (v ? Buffer.from(v, "utf8").toString("base64").split("").reverse().join("") : undefined);
@@ -56,26 +55,23 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
 
         {on("ticker") && ticker.length > 0 && <div className="border-y border-ink/15 py-5"><Ticker items={ticker} /></div>}
 
-        {on("intro") && tr(profile.intro, locale) && (
-          <section className="section container-x" aria-label="Introduction">
-            <Reveal className="kicker text-muted">{profile.full_name}</Reveal>
-            <ScrollWords text={tr(profile.intro, locale)} className="display display-m mt-8 max-w-6xl" />
-          </section>
-        )}
-
-        {/* PROFESSIONNEL */}
+        {/* PARTIE 1 — LE PRO : ce qu'un recruteur cherche en premier */}
         {on("about") && <About profile={profile} locale={locale} dict={dict} />}
-        {on("languages") && <Languages languages={profile.languages} locale={locale} dict={dict} />}
+        {on("expertise") && (
+          <WhyMe labels={dict.whyMe}
+            reasons={d.expertise.map((r) => ({ id: r.id, title: tr(r.title, locale), proof: tr(r.description, locale) }))}
+            figures={(settings.key_figures ?? []).map((f) => ({ value: f.value, label: tr(f.label, locale) })).filter((f) => f.value)} />
+        )}
         {on("experience") && <Experience items={work} earlier={on("earlier") ? earlier : []} locale={locale} dict={dict} />}
         {on("education") && <Education items={education} locale={locale} dict={dict} />}
-        {on("expertise") && <WhatIDo items={d.expertise} locale={locale} dict={dict} />}
         {on("work") && <SelectedWork projects={d.projects} locale={locale} dict={dict} />}
         {on("tools") && <Tools tools={d.tools} locale={locale} dict={dict} />}
 
-        {/* LA VIE */}
-        {LIFE_SECTIONS.some(on) && (
-          <div id="life">
-            {on("transition") && <HumanTransition quote={tr(settings.quote, locale)} words={dict.human.reveal} kicker={dict.human.kicker} />}
+        {/* PARTIE 2 — LA PERSONNE */}
+        {PERSON_SECTIONS.some(on) && (
+          <div id="person-part">
+            {on("transition") && <HumanTransition quote={tr(settings.quote, locale)} words={dict.human.reveal} kicker={dict.human.kicker} from={dict.human.from} to={dict.human.to} />}
+            {on("languages") && <Languages languages={profile.languages} locale={locale} dict={dict} />}
             {on("books") && <Bookshelf books={d.books} dict={dict} />}
             {on("interests") && <Interests items={interests} labels={{ ...dict.interests, open: dict.cursor.open, close: dict.books.close }} />}
             {on("travel") && <Postcards travels={d.travels} locale={locale} dict={dict} signature={`${profile.name.charAt(0)}.`} />}

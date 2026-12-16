@@ -13,6 +13,7 @@ export type Settings = {
   linkedin_url?: string | null; default_locale: "fr" | "en"; seo_title: L10n; seo_description: L10n;
   og_image_url?: string | null; footer_note: L10n; quote: L10n;
   sections?: Partial<Record<string, boolean>> | null;
+  key_figures?: { value: string; label: L10n }[];
 };
 type Base = { id: string; sort: number; published?: boolean };
 export type TimelineItem = Base & { kind: "work" | "education" | "side"; highlight?: boolean; badge?: L10n; logo_url?: string | null; title: L10n; organization: string; team: L10n; period?: string | null; description: L10n; skills: string[]; is_current?: boolean };
