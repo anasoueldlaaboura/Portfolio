@@ -49,7 +49,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
     <>
       <main id="main">
         {/* PRÉSENTATION */}
-        <Hero name={profile.name} tagline={tr(profile.tagline, locale)} headline={tr(profile.headline, locale)}
+        <Hero name={profile.name} tagline={tr(profile.tagline, locale)} headline={tr(profile.headline, locale)} quoteAuthor={tr(profile.quote_author, locale)} locale={locale}
           domain={tr(profile.domain, locale)} location={profile.location} portrait={profile.portrait_url}
           portraitAlt={tr(profile.portrait_alt, locale)} labels={dict.hero}
           facts={tr(profile.facts, locale).split("\n").map((f) => f.trim()).filter(Boolean)}

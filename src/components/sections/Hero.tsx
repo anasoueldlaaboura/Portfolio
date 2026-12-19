@@ -7,6 +7,10 @@ const ease = [0.22, 1, 0.36, 1] as const;
 
 type Props = {
   name: string; tagline: string; headline: string; domain: string; location?: string | null;
+  /** Auteur de la citation affichée sous le prénom */
+  quoteAuthor?: string;
+  /** Guillemets selon la langue : « … » en FR, “…” en EN */
+  locale?: "fr" | "en";
   portrait?: string | null; portraitAlt: string; labels: { scroll: string; basedIn: string; available: string };
   /** Infos pratiques (Permis B, nationalité…) */
   facts?: string[];
@@ -19,7 +23,7 @@ const decode = (v?: string) => {
   try { return decodeURIComponent(escape(atob(v.split("").reverse().join("")))); } catch { return ""; }
 };
 
-export default function Hero({ name, tagline, headline, domain, location, portrait, portraitAlt, labels, facts = [], contact }: Props) {
+export default function Hero({ name, tagline, headline, quoteAuthor = "", locale = "fr", domain, location, portrait, portraitAlt, labels, facts = [], contact }: Props) {
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   useEffect(() => { setEmail(decode(contact?.email)); setPhone(decode(contact?.phone)); }, [contact?.email, contact?.phone]);
@@ -61,19 +65,31 @@ export default function Hero({ name, tagline, headline, domain, location, portra
         <motion.span aria-hidden className="text-bordeaux" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.1 }}>.</motion.span>
       </motion.h1>
 
-      {/* Tagline + headline */}
-      <motion.div style={{ opacity: fade }} className="container-x relative z-20 mt-6 grid max-w-[56vw] gap-8 max-md:max-w-none md:mt-2">
-        <p className="kicker flex flex-wrap items-center gap-x-4 gap-y-2 text-sm md:text-base" aria-label={tagline}>
-          {parts.map((p, i) => (
-            <motion.span key={i} className="inline-flex items-center gap-4" initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 1.2 + i * 0.15, duration: 0.9, ease }}>
-              {i > 0 && <span className="serif text-2xl normal-case text-brass" aria-hidden>×</span>}
-              <span aria-hidden>{p}</span>
-            </motion.span>
-          ))}
-        </p>
-        <motion.p className="lede max-w-xl italic" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.6, duration: 1, ease }}>
-          {headline}
-        </motion.p>
+      {/* Sous le prénom : la citation (si elle est remplie), sinon les mots de la tagline */}
+      <motion.div style={{ opacity: fade }} className="container-x relative z-20 mt-6 max-w-[60vw] max-md:max-w-none md:mt-4">
+        {headline.trim() ? (
+          <motion.figure initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.3, duration: 1, ease }}>
+            <blockquote className="serif max-w-2xl text-2xl italic leading-snug md:text-[2rem]">
+              <span className="text-brass" aria-hidden>{locale === "fr" ? "« " : "“"}</span>{headline.trim().replace(/^[«"“\s]+|[»"”\s]+$/g, "")}<span className="text-brass" aria-hidden>{locale === "fr" ? " »" : "”"}</span>
+            </blockquote>
+            {quoteAuthor.trim() && (
+              <motion.figcaption className="kicker mt-5 flex items-center gap-3 text-muted"
+                initial={{ opacity: 0, x: -16 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 1.8, duration: 0.9, ease }}>
+                <span aria-hidden className="h-px w-10 bg-brass" />
+                {quoteAuthor}
+              </motion.figcaption>
+            )}
+          </motion.figure>
+        ) : (
+          <p className="kicker flex flex-wrap items-center gap-x-4 gap-y-2 text-sm md:text-base" aria-label={tagline}>
+            {parts.map((p, i) => (
+              <motion.span key={i} className="inline-flex items-center gap-4" initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 1.2 + i * 0.15, duration: 0.9, ease }}>
+                {i > 0 && <span className="serif text-2xl normal-case text-brass" aria-hidden>×</span>}
+                <span aria-hidden>{p}</span>
+              </motion.span>
+            ))}
+          </p>
+        )}
       </motion.div>
 
       {/* Pied du hero */}

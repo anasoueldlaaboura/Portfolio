@@ -42,6 +42,7 @@ create table if not exists public.profile (
   name text not null default '[YOUR NAME]',
   full_name text,
   tagline jsonb not null default '{"fr":"DATA × BUSINESS × LIFE","en":"DATA × BUSINESS × LIFE"}',
+  quote_author jsonb not null default '{}',
   headline jsonb not null default '{}',     -- phrase courte sous le nom
   intro jsonb not null default '{}',        -- texte d'introduction (Home)
   about jsonb not null default '{}',        -- texte long "The person behind the data"

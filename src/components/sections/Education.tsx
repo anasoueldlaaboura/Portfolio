@@ -7,7 +7,7 @@ import type { TimelineItem } from "@/lib/types";
 
 /**
  * Formation : le diplôme marqué « mis en avant » (ici le Master à Paris-Saclay)
- * a droit à une grande carte ; les autres diplômes suivent, plus compacts.
+ * a droit à une carte claire avec une bande bordeaux (classement) ; les autres diplômes suivent, plus compacts.
  */
 export default function Education({ items, locale, dict }: { items: TimelineItem[]; locale: Locale; dict: Dictionary }) {
   if (!items.length) return null;
@@ -20,40 +20,40 @@ export default function Education({ items, locale, dict }: { items: TimelineItem
         <Reveal className="kicker text-bordeaux">{dict.education.kicker}</Reveal>
         <RevealWords id="education-title" as="h2" text={dict.education.title} className="display display-l mt-4" />
 
-        {featured && (
-          <Reveal className="relative mt-14 overflow-hidden bg-ink text-ivory">
-            {/* Nom de l'université en filigrane */}
-            <span aria-hidden className="pointer-events-none absolute -bottom-[0.18em] -right-[0.04em] select-none whitespace-nowrap font-[family-name:var(--font-serif)] text-[clamp(5rem,16vw,15rem)] leading-none text-transparent [-webkit-text-stroke:1px_rgba(244,238,227,0.12)]">
-              {featured.organization.replace(/^Université\s+/i, "")}
-            </span>
-            <div className="relative grid gap-10 p-8 md:grid-cols-12 md:p-14">
-              <div className="md:col-span-8">
-                {featured.logo_url && (
-                  // Mobile : logo en haut de la carte (sur ordinateur, il est à droite du titre)
-                  <Image src={featured.logo_url} alt={featured.organization} width={1280} height={450} sizes="180px"
-                    className="mb-8 h-10 w-auto opacity-90 [filter:brightness(0)_invert(0.94)_sepia(0.15)] md:hidden" />
-                )}
-                <p className="kicker flex items-center gap-3 text-brass"><span aria-hidden>✦</span>{dict.education.flagship}<span className="text-ivory/50">· {featured.period}</span></p>
-                <h3 className="display display-l mt-6">{tr(featured.title, locale)}</h3>
-                <p className="serif mt-4 text-3xl italic md:text-4xl">{featured.organization}</p>
-                {tr(featured.team, locale) && <p className="kicker mt-2 text-ivory/60">{tr(featured.team, locale)}</p>}
-                {tr(featured.description, locale) && <p className="mt-8 max-w-2xl leading-relaxed text-ivory/80">{tr(featured.description, locale)}</p>}
-              </div>
-              {(featured.logo_url || tr(featured.badge, locale)) && (
-                <div className="flex flex-col justify-between gap-10 md:col-span-4">
-                  {featured.logo_url && (
-                    // Ordinateur : logo à droite du titre, passé en ivoire pour rester lisible sur le fond sombre
-                    <Image src={featured.logo_url} alt={featured.organization} width={1280} height={450} sizes="260px"
-                      className="hidden h-16 w-auto self-end opacity-90 [filter:brightness(0)_invert(0.94)_sepia(0.15)] md:mt-14 md:block lg:h-20" />
-                  )}
-                  {tr(featured.badge, locale) && (
-                    <p className="serif border-l-2 border-brass pl-5 text-2xl leading-snug text-brass md:text-3xl">{tr(featured.badge, locale)}</p>
-                  )}
+        {featured && (() => {
+          // Le classement : le 1er élément (« 13ᵉ », « #13 ») en grand dans la bande, le reste en petit dessous
+          const badge = tr(featured.badge, locale).trim();
+          const [rank, ...rest] = badge.split(/\s+/);
+          const rankDetail = rest.join(" ").replace(/\s*—\s*/g, " · ");
+          return (
+            <Reveal className="mt-14 grid border border-ink/15 bg-paper md:grid-cols-[10rem_minmax(0,1fr)]">
+              {/* Bande bordeaux : le classement mis en valeur */}
+              {badge ? (
+                <div className="flex items-center gap-5 bg-bordeaux px-6 py-5 text-ivory md:flex-col md:justify-between md:gap-6 md:px-5 md:py-8 md:text-center">
+                  <span aria-hidden className="hidden text-lg text-brass md:block">✦</span>
+                  <span className="display text-5xl leading-none md:text-6xl">{rank}</span>
+                  <span className="serif text-base italic leading-snug text-[#e3cfa4]">{rankDetail}</span>
                 </div>
-              )}
-            </div>
-          </Reveal>
-        )}
+              ) : <div aria-hidden className="hidden bg-bordeaux md:block" />}
+
+              <div className="grid gap-6 p-6 md:grid-cols-[minmax(0,1fr)_auto] md:gap-10 md:p-10">
+                <div className="min-w-0">
+                  <p className="kicker flex flex-wrap items-center gap-x-3 text-brass">{badge ? null : <span aria-hidden>✦</span>}{dict.education.flagship}<span className="text-muted">· {featured.period}</span></p>
+                  <FlagshipTitle text={tr(featured.title, locale)} />
+                  <p className="serif mt-4 text-2xl italic text-bordeaux">
+                    {featured.organization}
+                    {tr(featured.team, locale) && <span className="kicker ml-3 not-italic text-muted">{tr(featured.team, locale)}</span>}
+                  </p>
+                  {tr(featured.description, locale) && <p className="mt-5 max-w-3xl text-sm leading-relaxed text-charcoal md:text-base">{tr(featured.description, locale)}</p>}
+                </div>
+                {featured.logo_url && (
+                  <Image src={featured.logo_url} alt={featured.organization} width={1280} height={450} sizes="200px"
+                    className="h-10 w-auto self-start md:h-14" />
+                )}
+              </div>
+            </Reveal>
+          );
+        })()}
 
         {others.length > 0 && (
           <ol className={`grid gap-px bg-ink/15 ${featured ? "mt-px md:grid-cols-2" : "mt-14 md:grid-cols-3"}`}>
@@ -71,5 +71,21 @@ export default function Education({ items, locale, dict }: { items: TimelineItem
         )}
       </div>
     </section>
+  );
+}
+
+/**
+ * Titre du diplôme phare : le nom du diplôme en très grand, la spécialité (à partir de « parcours » / « track »)
+ * en dessous, plus petite. Ex. « Master MIAGE » + « parcours Informatique décisionnelle ».
+ */
+function FlagshipTitle({ text }: { text: string }) {
+  // Coupe avant « parcours » / « track »…, ou sur un tiret long « — »
+  const m = text.match(/^(.*?)\s+((?:parcours|track|specialization|spécialité)\s.*)$/i) ?? text.match(/^(.*?)\s+[—–]\s+(.*)$/);
+  if (!m) return <h3 className="display mt-4 text-4xl leading-[1.05] md:text-5xl">{text}</h3>;
+  return (
+    <h3 className="mt-4">
+      <span className="display block text-4xl leading-[1.05] md:text-5xl">{m[1]}</span>
+      <span className="serif mt-2 block text-xl leading-snug text-charcoal md:text-2xl">{m[2]}</span>
+    </h3>
   );
 }

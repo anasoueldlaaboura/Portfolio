@@ -5,7 +5,7 @@ export type MediaItem = { url: string; type: "image" | "video" };
 type LifeFields = { keywords?: string[]; media?: MediaItem[] };
 
 export type Profile = {
-  name: string; full_name?: string | null; tagline: L10n; headline: L10n; intro: L10n; about: L10n;
+  name: string; full_name?: string | null; tagline: L10n; headline: L10n; quote_author?: L10n; intro: L10n; about: L10n;
   looking_for: L10n; location?: string | null; email?: string | null; phone?: string | null; facts?: L10n; domain: L10n; portrait_url?: string | null; portrait_alt: L10n;
   languages: { name: L10n; level: string; hello?: string }[];
 };

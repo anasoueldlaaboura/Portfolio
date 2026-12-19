@@ -3,12 +3,12 @@
     "name": "Anas",
     "full_name": "Anas Laaboura",
     "tagline": {
-      "fr": "DATA × BUSINESS × LIFE",
-      "en": "DATA × BUSINESS × LIFE"
+      "fr": "Des données aux décisions",
+      "en": "From data to decisions"
     },
     "headline": {
-      "fr": "Data Analyst. Curieux de tout — des gens, surtout.",
-      "en": "Data analyst. Curious about everything — people most of all."
+      "fr": "Découvrir, c'est voir ce que tout le monde a vu et penser ce que personne n'a pensé.",
+      "en": "Discovery consists of seeing what everybody has seen and thinking what nobody has thought."
     },
     "intro": {
       "fr": "Je transforme des données en décisions. Le reste du temps, je collectionne les livres, les villes et les conversations qui changent une façon de voir.",
@@ -24,8 +24,8 @@
     },
     "location": "Paris, France",
     "domain": {
-      "fr": "Data · Business Intelligence · Business Analysis",
-      "en": "Data · Business Intelligence · Business Analysis"
+      "fr": "Data & Business Analyst",
+      "en": "Data & Business Analyst"
     },
     "portrait_url": null,
     "portrait_alt": {
@@ -71,6 +71,10 @@
     "facts": {
       "fr": "Permis B\nNationalité italienne",
       "en": "Driving licence (B)\nItalian citizen"
+    },
+    "quote_author": {
+      "fr": "Albert Szent-Györgyi · Prix Nobel de médecine 1937",
+      "en": "Albert Szent-Györgyi · Nobel Prize in Medicine, 1937"
     }
   },
   "settings": {

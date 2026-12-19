@@ -9,7 +9,7 @@ export default function About({ profile, locale, dict }: { profile: Profile; loc
 
   return (
     <section id="about" className="section container-x overflow-hidden" aria-labelledby="about-title">
-      <span className="ghost-word -left-[4vw] top-10" aria-hidden>Human</span>
+      <span className="ghost-word -left-[4vw] top-10" aria-hidden>{dict.about.ghost}</span>
 
       <div className="relative grid gap-12 md:grid-cols-12">
         <Reveal className="kicker text-bordeaux md:col-span-12">{dict.about.kicker}</Reveal>

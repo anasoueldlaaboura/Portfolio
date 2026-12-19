@@ -20,7 +20,7 @@ export const MENU: MenuGroup[] = [
   {
     title: "Partie 1 — Le pro",
     items: [
-      { entity: "about", label: "À propos", desc: "Qui tu es, ce que tu cherches.", section: "about", uiKeys: ["about.kicker", "about.title", "about.lookingFor"] },
+      { entity: "about", label: "À propos", desc: "Qui tu es, ce que tu cherches.", section: "about", uiKeys: ["about.ghost", "about.kicker", "about.title", "about.lookingFor"] },
       { entity: "expertise", label: "Pourquoi moi", desc: "Tes raisons d'être recruté, chacune avec sa preuve.", section: "expertise", uiKeys: ["whyMe.kicker", "whyMe.title"] },
       { entity: "figures", label: "Chiffres clés", desc: "La bande de chiffres animés au-dessus de « Pourquoi moi »." },
       { entity: "experience", label: "Expériences", desc: "Tes postes et stages.", section: "experience", uiKeys: ["experience.kicker", "experience.title"] },
